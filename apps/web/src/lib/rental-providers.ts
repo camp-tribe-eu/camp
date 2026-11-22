@@ -9,7 +9,7 @@
 // «сервіс є» означає `included` АБО `extra`, ніколи `unavailable`.
 
 import { apiFetch } from "./api";
-import { SITE_MODE, type SiteMode } from "./environment";
+import { siteMode, type SiteMode } from "./environment";
 
 export interface ReviewProfile {
   source: string;
@@ -179,7 +179,7 @@ export interface ProviderPage {
  */
 export function mayShowProvider(
   p: { consentAt?: string | null },
-  mode: SiteMode = SITE_MODE,
+  mode: SiteMode = siteMode(),
 ): boolean {
   if (mode !== "public") return true;
   return typeof p.consentAt === "string" && p.consentAt.trim() !== "";
@@ -336,7 +336,7 @@ export const serviceCodesOf = (all: Provider[]): string[] =>
   [...new Set(all.flatMap((p) => p.serviceCodes))].sort();
 
 export async function listProviders(
-  mode: SiteMode = SITE_MODE,
+  mode: SiteMode = siteMode(),
 ): Promise<Provider[]> {
   const res = await apiFetch("/rental/providers", {
     next: { revalidate: 86_400 },
@@ -349,7 +349,7 @@ export async function listProviders(
 /** Сторінка однієї компанії; `null`, якщо її немає або показувати не можна. */
 export async function getProviderPage(
   slug: string,
-  mode: SiteMode = SITE_MODE,
+  mode: SiteMode = siteMode(),
 ): Promise<ProviderPage | null> {
   const res = await apiFetch(`/rental/providers/${encodeURIComponent(slug)}`, {
     next: { revalidate: 86_400 },
