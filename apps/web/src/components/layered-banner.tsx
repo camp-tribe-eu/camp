@@ -142,6 +142,12 @@ export interface LayeredBannerProps {
   textSize?: { desktop: string; mobile: string };
   /** Мінімальна висота. Тема: 95vh мінус шапка. */
   minHeight?: string;
+  /**
+   * CAMP-441: a short band for TOOL pages, where the form must stay on the
+   * first screen. No tall top padding, no minimum height — the ticker, the
+   * heading and little else.
+   */
+  compact?: boolean;
   className?: string;
 }
 
@@ -170,6 +176,11 @@ const BANNER_CSS = `
 @media(min-width:992px){.ct-banner__main{padding:230px 32px 0;min-height:360px;justify-content:center}.ct-banner__ticker{width:calc(100% + 64px)}.ct-banner__ticker-items{animation-duration:var(--desktop-movement-speed)}.ct-banner__ticker-item{padding:0 30px;font-size:var(--text-size-desktop)}.ct-banner__media{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:540px;height:360px;border-radius:calc(var(--r,16px) * 2);margin:0}.ct-banner__box{padding:104px 32px 48px 48px}.ct-banner__content{max-width:420px}.ct-banner__heading,.ct-banner__description,.ct-banner__button-wrapper{text-align:start}.ct-banner__button-wrapper{padding-top:24px}}
 @keyframes ct-banner-run{0%{transform:translate(0)}to{transform:translate(var(--animateEnd))}}
 @media(prefers-reduced-motion:reduce){.ct-banner__ticker-items{animation:none}}
+.ct-banner--compact .ct-banner__slide{min-height:0}
+.ct-banner--compact .ct-banner__main{padding:16px 16px 0;min-height:0}
+.ct-banner--compact .ct-banner__box{padding:8px 16px 20px}
+.ct-banner--compact .ct-banner__heading{padding-bottom:0;font-size:calc(var(--heading-font-size,16px) * 1.5)}
+@media(min-width:992px){.ct-banner--compact .ct-banner__main{padding:20px 32px 0;min-height:0}.ct-banner--compact .ct-banner__box{padding:8px 32px 24px}}
 `;
 
 export function LayeredBanner({
@@ -185,6 +196,7 @@ export function LayeredBanner({
   speed = { desktop: "60s", mobile: "30s" },
   textSize = { desktop: "190px", mobile: "56px" },
   minHeight = "calc(95svh - 63px)",
+  compact = false,
   className,
 }: LayeredBannerProps) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
@@ -204,7 +216,9 @@ export function LayeredBanner({
 
   return (
     <section
-      className={["ct-banner", className].filter(Boolean).join(" ")}
+      className={["ct-banner", compact && "ct-banner--compact", className]
+        .filter(Boolean)
+        .join(" ")}
       data-blur={blur ? "on" : "off"}
       style={vars}
     >

@@ -14,6 +14,10 @@ import { abs, breadcrumbList, jsonLdProps } from '@/lib/jsonld';
 import { getRoutes } from '@/lib/routes';
 import { CountryTiles, countryTiles } from '@/components/country-tiles';
 import { Block } from '@/components/layout';
+import { LayeredBanner } from '@/components/layered-banner';
+import { MoreForTheTrip } from '@/components/more-for-the-trip';
+import { pageContent, tickerOf } from '@/lib/page-content';
+import { nextSteps } from '@/lib/next-steps';
 
 // CAMP-67 — /search.
 //
@@ -45,6 +49,9 @@ export default async function SearchPage() {
   ]);
 
   const routeCount = (await getRoutes()).length;
+  // CAMP-441: banner words from the CMS row `search`; a missing row keeps the page.
+  const page = await pageContent('search').catch(() => null);
+  const title = page?.title ?? 'Search';
 
   return (
     <main className="mx-auto max-w-wrap px-4 py-8 xl:px-6">
@@ -80,8 +87,17 @@ export default async function SearchPage() {
           442/4). Центрується вся секція разом, як
           `.shopify-policy__container` у теми, а не окремий абзац — тоді
           заголовок і текст не розʼїжджаються. */}
+      <LayeredBanner
+        className="mt-4"
+        compact
+        headingLevel={1}
+        background={{ src: '/banners/eu-dawn.webp' }}
+        tickerText={tickerOf({ bannerTicker: page?.bannerTicker, title })}
+        heading={title}
+        textSize={{ desktop: '80px', mobile: '36px' }}
+      />
+
       <div className="mt-6 text-center">
-        <h1 className="text-2xl text-heading sm:text-3xl">Search</h1>
         <Block as="p" measure="narrow" className="mt-2 text-sm text-ink-2">
           {/* 🔴 CAMP-240. `memberStateCount`, not `countries.length`: the
               list has 28 codes and one of them is Åland, which is Finland.
@@ -169,6 +185,7 @@ export default async function SearchPage() {
           </li>
         </ul>
       </section>
+      <MoreForTheTrip testId="search-more" features={await nextSteps()} />
     </main>
   );
 }

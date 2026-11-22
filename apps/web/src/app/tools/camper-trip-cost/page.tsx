@@ -8,6 +8,10 @@ import { abs, jsonLdProps } from '@/lib/jsonld';
 import { alternatesFor } from '@/lib/i18n';
 import { Block } from '@/components/layout';
 import { ProviderNotice } from '@/components/provider-notice';
+import { LayeredBanner } from '@/components/layered-banner';
+import { MoreForTheTrip } from '@/components/more-for-the-trip';
+import { pageContent, tickerOf } from '@/lib/page-content';
+import { nextSteps } from '@/lib/next-steps';
 
 // CAMP-55 — "how much does a camper trip cost".
 //
@@ -69,8 +73,11 @@ function faq() {
   ];
 }
 
-export default function TripCostPage() {
+export default async function TripCostPage() {
   const questions = faq();
+  // CAMP-441: banner words from the CMS row `camper-trip-cost`.
+  const page = await pageContent('camper-trip-cost').catch(() => null);
+  const title = page?.title ?? 'What does a camper trip cost?';
 
   return (
     <main className="mx-auto max-w-wrap px-4 py-10 xl:px-6">
@@ -104,9 +111,14 @@ export default function TripCostPage() {
         })}
       />
 
-      <h1 className="text-3xl leading-tight md:text-[42px]">
-        What does a camper trip cost?
-      </h1>
+      <LayeredBanner
+        compact
+        headingLevel={1}
+        background={{ src: '/banners/tools.webp' }}
+        tickerText={tickerOf({ bannerTicker: page?.bannerTicker, title })}
+        heading={title}
+        textSize={{ desktop: '80px', mobile: '36px' }}
+      />
       <Block as="p" measure="read" className="mt-4 text-ink-2">
         Fuel is the part of a camper budget that moves, and it is the part
         anyone can look up: the European Commission publishes consumer prices
@@ -179,6 +191,7 @@ export default function TripCostPage() {
         </Link>{' '}
         covers what to take.
       </p>
+      <MoreForTheTrip testId="trip-cost-more" features={await nextSteps()} />
     </main>
   );
 }

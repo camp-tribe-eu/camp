@@ -4,6 +4,10 @@ import PlanForm from '@/components/plan-form';
 import { alternatesFor } from '@/lib/i18n';
 import { breadcrumbList, jsonLdProps } from '@/lib/jsonld';
 import { Block } from '@/components/layout';
+import { LayeredBanner } from '@/components/layered-banner';
+import { MoreForTheTrip } from '@/components/more-for-the-trip';
+import { pageContent, tickerOf } from '@/lib/page-content';
+import { nextSteps } from '@/lib/next-steps';
 
 // CAMP-205 — /plan: форма планувальника маршруту.
 // CAMP-391 — і планувальник за нею: `POST /plan` (apps/api/src/plan/).
@@ -42,7 +46,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function PlanPage() {
+export default async function PlanPage() {
+  // CAMP-441: the CMS row `plan` drives the banner only (title, ticker); meta,
+  // robots and breadcrumbs stay in code. A missing row, or an API that does
+  // not answer, keeps the page up with its own title.
+  const page = await pageContent('plan').catch(() => null);
+  const title = page?.title ?? 'Trip planner';
   const crumbs = [
     { name: 'CampTribe', path: '/' },
     { name: 'Trip planner', path: '/plan' },
@@ -52,9 +61,14 @@ export default function PlanPage() {
     <main className="mx-auto max-w-wrap px-4 py-10 xl:px-6">
       <script {...jsonLdProps(breadcrumbList(crumbs))} />
 
-      <h1 className="text-3xl leading-tight md:text-[42px]">
-        Trip planner
-      </h1>
+      <LayeredBanner
+        compact
+        headingLevel={1}
+        background={{ src: '/banners/routes.webp' }}
+        tickerText={tickerOf({ bannerTicker: page?.bannerTicker, title })}
+        heading={title}
+        textSize={{ desktop: '80px', mobile: '36px' }}
+      />
 
       {/* 🔴 Перед формою, а не під нею, і в виданому HTML, а не після
           гідратації: це перше, що має дізнатись і читач, і краулер, і
@@ -126,6 +140,7 @@ export default function PlanPage() {
           </li>
         </Block>
       </section>
+      <MoreForTheTrip testId="plan-more" features={await nextSteps()} />
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ROUTE_FIXTURE } from "../fixtures/route";
 
-import { renderComponent } from "./render-component";
+import { renderAsyncComponent, renderComponent } from "./render-component";
 import { visibleText } from "./rendered-text";
 
 import { generateMetadata } from "@/app/routes/page";
@@ -265,10 +265,10 @@ test.describe("поверхні справді кличуть помічники
         ...failing,
         "/spots/countries": { body: [] },
         "/pages/home": { body: HOME_PAGE },
+        "/pages/search": { status: 404, body: {} },
       },
       async () => {
-        const tree = await (SearchPage as unknown as () => Promise<unknown>)();
-        const html = renderComponent(() => tree, {});
+        const html = await renderAsyncComponent(SearchPage, undefined as never);
         const text = visibleText(html);
         expect(text, `/search: «${text.slice(0, 140)}»`).not.toMatch(
           /\d+ campsites/,
@@ -276,6 +276,23 @@ test.describe("поверхні справді кличуть помічники
         expect(text).toContain("Campsites across");
         // JSON-LD не входить у видимий текст, тож дивимось на сирий HTML.
         expect(html, "опис у JSON-LD").not.toMatch(/among \d/);
+      },
+    );
+  });
+
+  // CAMP-441: the banner's words are CMS; the CMS being down must not take
+  // the search page with it (a 500 and a missing row both keep the page).
+  test("🔴 /search: CMS відповів 500 — сторінка стоїть, число правдиве", async () => {
+    await withApi(
+      {
+        "/spots/summary": { body: SUMMARY },
+        "/spots/countries": { body: [] },
+        "/pages/search": { status: 500, body: {} },
+      },
+      async () => {
+        const html = await renderAsyncComponent(SearchPage, undefined as never);
+        expect(html).toContain("ct-banner");
+        expect(visibleText(html)).toContain("52,501 campsites across");
       },
     );
   });
@@ -289,6 +306,7 @@ test.describe("поверхні справді кличуть помічники
         "/spots/summary": { body: SUMMARY },
         "/spots/countries": { body: [] },
         "/pages/home": { body: HOME_PAGE },
+        "/pages/search": { status: 404, body: {} },
       },
       async () => {
         const homeTree = await (Home as unknown as () => Promise<unknown>)();
@@ -298,10 +316,9 @@ test.describe("поверхні справді кличуть помічники
         expect(home).not.toContain("52,501 campsites and motorhome parks");
         expect(home).not.toMatch(/\b52,?501\b/);
 
-        const searchTree = await (
-          SearchPage as unknown as () => Promise<unknown>
-        )();
-        const search = visibleText(renderComponent(() => searchTree, {}));
+        const search = visibleText(
+          await renderAsyncComponent(SearchPage, undefined as never),
+        );
         expect(search).toContain("52,501 campsites across");
       },
     );
