@@ -26,6 +26,7 @@ import {
 } from '@/lib/route-services';
 import RouteCampsites from '@/components/route-campsites';
 import RouteFigures from '@/components/route-figures';
+import { ProviderNotice } from '@/components/provider-notice';
 import RouteMapEmbed from '@/components/route-map-embed';
 import RouteSources, { type RouteSourceEntry } from '@/components/route-sources';
 import RouteStageServices, {
@@ -196,6 +197,8 @@ export default async function RoutePage(props: { params: Promise<Params> }) {
         straightLineTotal={measured.straightLineTotal}
         road={measured.road}
       />
+      {/* CAMP-489: distances and toll roads come from data providers, not a navigator. */}
+      <ProviderNotice />
 
       <section aria-labelledby="map-heading" className="mt-10">
         <h2 id="map-heading" className="text-xl md:text-[25px]">
