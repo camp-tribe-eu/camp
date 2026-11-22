@@ -37,6 +37,10 @@ export async function MoreForTheTrip({
                 title: p.title,
                 excerpt: p.summary ?? undefined,
                 meta: p.publishedAt ? postDate(p.publishedAt) : undefined,
+                image: p.coverUrl
+                  ? { src: p.coverUrl, alt: p.coverAlt ?? "" }
+                  : undefined,
+                tags: p.tags,
               }))}
             />
           </div>

@@ -31,11 +31,21 @@ import { DroughtCredit } from './drought-panel';
 // means — "outside the area the indicator covers" — because "bare" and
 // "no drought" must not be the same thing to the reader.
 
+const smoothing = (spacing: string) => (
+  <p className={spacing} data-testid="drought-smoothing-note">
+    The colours are smoothed for display. The class shown for a campsite
+    is read from the Copernicus data at its own location.
+  </p>
+);
+
 export function DroughtLayerPanel({
   state,
   pictureReady = true,
+  compact = false,
 }: {
   state: DroughtLayerState;
+  /** CAMP-441 (18): fold only the smoothing note; cadence, legend and credit stay in view. */
+  compact?: boolean;
   /**
    * 🔴 CAMP-530. The picture is painted in a worker, so there is a moment when
    * the data has arrived and the picture has not. The key to the colours must
@@ -135,10 +145,14 @@ export function DroughtLayerPanel({
               read from the Copernicus data under its own point, never from
               the picture. Said where the key is, because a reader looking at
               a rounded edge would otherwise take it for the source's own. */}
-          <p className="mt-2" data-testid="drought-smoothing-note">
-            The colours are smoothed for display. The class shown for a campsite
-            is read from the Copernicus data at its own location.
-          </p>
+          {compact ? (
+            <details className="mt-2">
+              <summary className="cursor-pointer">Notes</summary>
+              {smoothing('mt-1')}
+            </details>
+          ) : (
+            smoothing('mt-2')
+          )}
           <DroughtCredit meta={state.meta} />
         </>
       )}

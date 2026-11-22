@@ -2800,7 +2800,7 @@ export default function CampsiteMap() {
           key to the colours and the credit beside the data. Mounted only
           while the layer is on — see the component for why. */}
       {droughtOn && (
-        <DroughtLayerPanel state={droughtStateNow} pictureReady={droughtPictureReady} />
+        <DroughtLayerPanel state={droughtStateNow} pictureReady={droughtPictureReady} compact />
       )}
       {/* CAMP-112. 🔴 ТА САМА ПАНЕЛЬ, ЩО НА СТОРІНЦІ КЕМПІНГА, і це не
           економія: вона вже несе всі сім умов клаузули 5 — службу,

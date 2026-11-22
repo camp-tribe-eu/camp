@@ -42,13 +42,14 @@ const soonAfter = (days: number) => new Date(Date.parse(`${FILE.meta.dekad}T12:0
 /** What `app/data/drought.json/route.ts` serves: the grid file with the mask, and the mask's grid, beside it. */
 const SERVED = { ...FILE, domain: DOMAIN.domain, domainGrid: DOMAIN.meta.grid };
 
-const html = (state: DroughtLayerState): string => renderComponent(DroughtLayerPanel, { state });
+const html = (state: DroughtLayerState, compact = false): string =>
+  renderComponent(DroughtLayerPanel, { state, compact });
 
 // 🔴 `maskFileOf`, the adapter the map's own reader uses, and not the payload
 // handed over twice: its `meta` is the GRID file's, so the mask's geometry
 // would be compared with itself and every payload would pass.
-const panelFor = (payload: unknown, now: Date = soonAfter(12)): string =>
-  html(droughtState(payload, maskFileOf(payload), now, decode));
+const panelFor = (payload: unknown, now: Date = soonAfter(12), compact = false): string =>
+  html(droughtState(payload, maskFileOf(payload), now, decode), compact);
 
 /**
  * A payload whose meta says a reserved word in one string. `droughtState`
@@ -123,6 +124,13 @@ const panel: CemsPanel = {
     {
       name: 'current: the legend, the period and the credit',
       html: panelFor(SERVED),
+      showsData: true,
+    },
+    // 🔴 CAMP-441: the variant /map really ships (`compact`). The credit,
+    // the legend and the cadence note must be outside the fold here too.
+    {
+      name: 'current, compact (what /map renders)',
+      html: panelFor(SERVED, soonAfter(12), true),
       showsData: true,
     },
     {

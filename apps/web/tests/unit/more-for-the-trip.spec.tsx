@@ -52,3 +52,17 @@ test("🔴 the blog is down: no blog heading, the feature cards still render", a
     },
   );
 });
+
+test("🔴 blog cards render the post's cover photo, as /blog does (CAMP-441/19)", async () => {
+  // Mutation: drop `image:` from the mapping in more-for-the-trip.tsx — red.
+  const withCover = { ...post(1), coverUrl: "/uploads/p1.webp", coverAlt: "A tent at dawn", tags: ["Tips"] };
+  await withFetch(
+    (url) => (url.includes("/posts") ? json({ posts: [withCover, post(2)] }) : new Response("", { status: 404 })),
+    async () => {
+      const html = await renderAsyncComponent(MoreForTheTrip, { testId: "map-more", features });
+      expect(html).toContain('src="/uploads/p1.webp"');
+      expect(html).toContain('alt="A tent at dawn"');
+      expect(html).toContain(">Tips<");
+    },
+  );
+});

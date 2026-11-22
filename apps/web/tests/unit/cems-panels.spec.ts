@@ -19,7 +19,7 @@ import {
   type CemsPanel,
 } from './cems-panel';
 import { renderComponent } from './render-component';
-import { everythingSaid, visibleText } from './rendered-text';
+import { everythingSaid, visibleTextFolded as visibleText } from './rendered-text';
 
 // CAMP-162 — THE CEMS LICENCE, AS A CHECK IN CI RATHER THAN A MEMORY.
 //
