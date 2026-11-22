@@ -12,7 +12,7 @@ import {
 
 const WITH = { slug: "with", consentAt: "2026-11-20" };
 const WITHOUT = { slug: "without", consentAt: null };
-const MISSING = { slug: "missing" }; // старий API без поля
+const MISSING: { slug: string; consentAt?: string | null } = { slug: "missing" }; // старий API без поля
 
 const restore = globalThis.fetch;
 test.afterEach(() => {
