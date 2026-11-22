@@ -398,3 +398,33 @@ test("🔴 /camping: число країн у тексті = число плит
   const html = await renderCamping(API_COUNTRIES);
   expect(visibleText(tileHtml(html, "fi"))).toContain(`${en(fi.spots + 19)} campsites`);
 });
+
+// CAMP-441 (40): the tile is a portrait rectangle with the flag on top, and
+// the flag is never stretched to fill it. Measured in a real browser on the
+// RENDERED tile HTML (flag files inlined as data: URIs so nothing is
+// fetched), for every flag of the 26 tiles — not read off a CSS string.
+test("🔴 плитка країни — вертикальний прямокутник, прапор у ній 4:3 без розтягування", async ({ page }) => {
+  const html = renderComponent(CountryTiles, { countries: [] }).replace(
+    /<img class="ct-flag" src="([^"]+)"/g,
+    (_m, src: string) =>
+      `<img class="ct-flag" src="data:image/svg+xml;base64,${readFileSync(join(PUBLIC, src)).toString("base64")}"`,
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setContent(`<!doctype html><body style="margin:0;width:1200px">${html}</body>`);
+  const boxes = await page.$$eval(".ct-tile__image-wrapper", (wrappers) =>
+    wrappers.map((w) => {
+      const r = w.getBoundingClientRect();
+      const f = w.querySelector("img.ct-flag")?.getBoundingClientRect();
+      return { w: r.width, h: r.height, fw: f?.width ?? 0, fh: f?.height ?? 0, top: (f?.top ?? 0) - r.top, bottom: r.bottom - (f?.bottom ?? 0), left: (f?.left ?? 0) - r.left, right: r.right - (f?.right ?? 0) };
+    }),
+  );
+  expect(boxes.length).toBe(26);
+  for (const b of boxes) {
+    expect(b.h, "рамка прапора не вертикальна").toBeGreaterThan(b.w);
+    expect(b.fw / b.fh, "прапор розтягнуто: не 4:3").toBeCloseTo(4 / 3, 2);
+    expect(b.fw, "прапор вилазить із рамки").toBeLessThanOrEqual(b.w);
+    // Fully inside the frame on every side, and centred top/bottom.
+    for (const side of [b.top, b.bottom, b.left, b.right]) expect(side).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(b.top - b.bottom), "прапор не по центру вертикально").toBeLessThan(1);
+  }
+});

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   AMENITY_KEYS,
+  AMENITY_DESCRIPTION,
   AMENITY_LABEL,
   countryName,
   getSpot,
@@ -563,6 +564,7 @@ export default async function CampsitePage(props: { params: Promise<Params> }) {
                 testId="spot-amenities"
                 keys={AMENITY_KEYS}
                 labels={AMENITY_LABEL}
+                descriptions={AMENITY_DESCRIPTION}
                 values={spot.amenities}
                 trust={amenitiesTrust}
               />

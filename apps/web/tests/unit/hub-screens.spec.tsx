@@ -289,7 +289,7 @@ test.describe('country tiles', () => {
 test.describe('the FAQ asks only what the data answers', () => {
   test('🔴 Bovec: free places and electricity; no overnight question from 12 of 100', () => {
     const faq = regionFaq(BOVEC);
-    expect(faq.map((f) => f.key)).toEqual(['free', 'electricity']);
+    expect(faq.map((f) => f.key)).toEqual(['free', 'electricity', 'count']);
     expect(faq[0].question).toBe('Are there free places to camp in Bovec?');
     expect(faq[0].answer).toBe(
       '7 of the 100 sites we list in Bovec are free campsites or wild camping spots by their OpenStreetMap tag; the other 93 are campsites, motorhome parks or camper stops. ' +
@@ -304,7 +304,7 @@ test.describe('the FAQ asks only what the data answers', () => {
 
   test('🔴 Kranj: free places (none) and overnight; no electricity question from 7 of 40', () => {
     const faq = regionFaq(KRANJ);
-    expect(faq.map((f) => f.key)).toEqual(['free', 'overnight']);
+    expect(faq.map((f) => f.key)).toEqual(['free', 'overnight', 'count']);
     expect(faq[0].answer).toBe(
       'None of the 40 sites we list in Kranj carries a free-camping or wild-camping tag in OpenStreetMap. ' +
         AS_OF_12,
@@ -316,9 +316,9 @@ test.describe('the FAQ asks only what the data answers', () => {
     );
   });
 
-  test('Ptuj: one question, and no day to count from', () => {
+  test('Ptuj: free and count, and no day to count from', () => {
     const faq = regionFaq(PTUJ);
-    expect(faq.map((f) => f.key)).toEqual(['free']);
+    expect(faq.map((f) => f.key)).toEqual(['free', 'count']);
     expect(faq[0].answer).toBe(
       '1 of the 4 sites we list in Ptuj is a free campsite or a wild camping spot by their OpenStreetMap tag; the other 3 are campsites, motorhome parks or camper stops.',
     );
@@ -349,13 +349,39 @@ test.describe('the FAQ asks only what the data answers', () => {
     expect(free.answer).not.toContain('other');
   });
 
-  test('three is the ceiling: a region with every answer asks three', () => {
-    const faq = regionFaq({ ...BOVEC, overnight: { allowed: 20, forbidden: 0 } });
-    expect(faq.map((f) => f.key)).toEqual(['free', 'overnight', 'electricity']);
+  test('a region with every answer asks them all, price included', () => {
+    const faq = regionFaq({ ...BOVEC, overnight: { allowed: 20, forbidden: 0 }, price: { known: 30, minEur: '9.00' } });
+    expect(faq.map((f) => f.key)).toEqual(['free', 'overnight', 'electricity', 'count', 'price']);
     expect(faq[1].answer).toBe(
       'For 20 of the 100 sites we list in Bovec, OpenStreetMap says an overnight stay in a motorhome is allowed. For the other 80 we do not know, which is not the same as not allowed. ' +
         AS_OF_18,
     );
+  });
+
+  // CAMP-441 (60): the two added questions say the data's own numbers.
+  // The figures are typed here from the fixture, not read from the code.
+  test('🔴 count and price answers carry the fixture figures, not literals in the code', () => {
+    const a = regionFaq({ ...BOVEC, price: { known: 30, minEur: '12.50' } });
+    const count = a.find((f) => f.key === 'count')!;
+    expect(count.question).toBe('How many campsites are listed in Bovec?');
+    expect(count.answer).toBe('Our listings hold 100 sites in Bovec. ' + AS_OF_18);
+    const price = a.find((f) => f.key === 'price')!;
+    expect(price.answer).toBe(
+      'A dated overnight rate is recorded for 30 of the 100 sites we list in Bovec; the lowest is €12.50 a night. For the rest we do not know the price. ' +
+        AS_OF_18,
+    );
+    // Other figures, other text: nothing is a literal.
+    const b = regionFaq({ ...KRANJ, spots: 7, freeWild: 0, price: { known: 5, minEur: '4.00' } });
+    expect(b.find((f) => f.key === 'count')!.answer).toContain('hold 7 sites in Kranj');
+    expect(b.find((f) => f.key === 'price')!.answer).toContain('5 of the 7 sites');
+    expect(b.find((f) => f.key === 'price')!.answer).toContain('€4 a night');
+    // Every site priced: nothing is "the rest".
+    const all = regionFaq({ ...KRANJ, spots: 10, freeWild: 0, price: { known: 10, minEur: '4.00' } });
+    const allAns = all.find((f) => f.key === 'price')!.answer;
+    expect(allAns).toContain('10 of the 10 sites');
+    expect(allAns).not.toContain('For the rest');
+    // Below the fill gate (Bovec: 3 of 100) no price question.
+    expect(regionFaq(BOVEC).find((f) => f.key === 'price')).toBeUndefined();
   });
 
   test('no sites, no questions', () => {
@@ -455,11 +481,11 @@ test.describe('the region page', () => {
     expect(text).toContain(AS_OF_18);
   });
 
-  test('🔴 Bovec asks two questions, in the words of the data, and not the third', async () => {
+  test('🔴 Bovec asks three questions, in the words of the data, and not overnight or price', async () => {
     const html = await regionHtml('bovec');
     // CAMP-452: counted by the FAQ's own class — the sort dropdown in the
     // toolbar is a `<details>` too.
-    expect(html.match(/<details class="ct-faq__item"/g)?.length).toBe(2);
+    expect(html.match(/<details class="ct-faq__item"/g)?.length).toBe(3);
     expect(html).toContain('<summary class="ct-faq__control"');
     expect(html).toContain('Are there free places to camp in Bovec?');
     expect(html).toContain(
@@ -480,7 +506,7 @@ test.describe('the region page', () => {
     expect(tiles).toMatch(/Campsites\s+40\b/);
     expect(tiles).toMatch(/Free & wild spots\s+0\b/);
     expect(tiles).not.toContain('Electricity');
-    expect(html.match(/<details class="ct-faq__item"/g)?.length).toBe(2);
+    expect(html.match(/<details class="ct-faq__item"/g)?.length).toBe(3);
     expect(html).toContain('Can a motorhome stay overnight at campsites in Kranj?');
     expect(html).toContain(
       'For 8 of the 40 sites we list in Kranj, OpenStreetMap says an overnight stay in a motorhome is allowed, and for 1 that it is not. For the other 31 we do not know, which is not the same as not allowed. ' +
@@ -500,7 +526,7 @@ test.describe('the region page', () => {
     expect(tiles).toMatch(/Campsites\s+4\b/);
     expect(tiles).not.toContain('Electricity');
     expect(text).not.toContain('Counted from our listings');
-    expect(html.match(/<details class="ct-faq__item"/g)?.length).toBe(1);
+    expect(html.match(/<details class="ct-faq__item"/g)?.length).toBe(2);
     expect(html).toContain('Are there free places to camp in Ptuj?');
   });
 

@@ -215,10 +215,10 @@ test('🔴 рівно одне слово статусу на показник, 
 test('🔴 статус читається як окреме слово, а не зліплений зі значенням', async () => {
   const html = await page();
   const row = /<li\b[^>]*data-amenity="electricity"[^>]*>[\s\S]*?<\/li>/.exec(html)![0];
-  expect(visibleText(row)).toBe('Electricity Yes · Imported');
+  expect(visibleText(row)).toBe("Electricity Electric power on the site. Yes · Imported");
   const none = /<li\b[^>]*data-amenity="water"[^>]*>[\s\S]*?<\/li>/.exec(html)![0];
   // One "we do not know", said once.
-  expect(visibleText(none)).toBe('Drinking water Not recorded');
+  expect(visibleText(none)).toBe("Drinking water Water point on the site. Not recorded");
 });
 
 // ═══ 2. The card's mutation: Imported must never read "Verified" ════════

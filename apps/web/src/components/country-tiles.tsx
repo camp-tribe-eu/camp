@@ -45,9 +45,11 @@ import { Flag } from "./flag";
  * 🔴 ДЕ СВІДОМО НЕ КОПІЮЄМО ТЕМУ — названо, не підігнано:
  *
  *   - Пропорція картинки. У теми три варіанти — square / portrait (128.51%)
- *     / landscape (56.4%), типово portrait. Прапор має пропорцію 4:3, тож
- *     рамка 75%, і картинка `object-fit: contain`, а не `cover`: обрізаний
- *     прапор — не прапор (див. `flag.tsx`).
+ *     / landscape (56.4%), типово portrait. CAMP-441 (40), власник: плитка
+ *     — вертикальний прямокутник, прапор угорі. Рамка тепер portrait
+ *     (128.51%), як у теми, а сам прапор у ній лишається 4:3 (`height:auto`
+ *     + `aspect-ratio`, центрований): розтягнути прапор до вертикального —
+ *     спотворити його, і цього не робимо (див. `flag.tsx`).
  *   - Наведення. Тема збільшує картинку до 1.15 усередині рамки з
  *     `overflow:hidden` — для фото це «наїзд», для прапора це відрізані
  *     краї. Тут 1.04.
@@ -125,8 +127,8 @@ const TILES_CSS = `
 .ct-tiles__col{width:50%;padding:0 4px}
 .ct-tile{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;padding:4px;padding-bottom:0;border-radius:var(--r,16px);background-color:var(--color-surface-2);color:inherit;text-decoration:none}
 .ct-tile--empty .ct-tile__image-wrapper{opacity:.6}
-.ct-tile__image-wrapper{position:relative;overflow:hidden;display:block;padding-top:75%;border-radius:calc(var(--r,16px) * .75);background-color:var(--color-surface)}
-.ct-tile__image-wrapper .ct-flag{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;transition:transform .4s ease-out}
+.ct-tile__image-wrapper{position:relative;overflow:hidden;display:block;padding-top:128.51%;border-radius:calc(var(--r,16px) * .75);background-color:var(--color-surface)}
+.ct-tile__image-wrapper .ct-flag{position:absolute;inset:0;margin:auto;width:calc(100% - 16px);height:auto;aspect-ratio:4/3;object-fit:contain;transition:transform .4s ease-out}
 .ct-tile__image-wrapper .ct-flag--none{display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.1em;color:var(--color-ink-2)}
 .ct-tile__header{display:flex;flex-direction:column;flex:1 1 auto;padding:12px 12px 16px;word-wrap:break-word}
 .ct-tile__title{font-weight:600;line-height:1.5;color:var(--color-heading)}
