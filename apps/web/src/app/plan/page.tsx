@@ -7,7 +7,7 @@ import { Block } from '@/components/layout';
 import { LayeredBanner } from '@/components/layered-banner';
 import { MoreForTheTrip } from '@/components/more-for-the-trip';
 import { pageContent, tickerOf } from '@/lib/page-content';
-import { ROUTES_AND_GUIDES } from '@/lib/next-steps';
+import { nextSteps } from '@/lib/next-steps';
 
 // CAMP-205 — /plan: форма планувальника маршруту.
 // CAMP-391 — і планувальник за нею: `POST /plan` (apps/api/src/plan/).
@@ -47,9 +47,10 @@ export const metadata: Metadata = {
 };
 
 export default async function PlanPage() {
-  // CAMP-441: the banner's words come from the CMS row `plan`. A missing row
-  // keeps the page up with its own title; the ticker then falls back to it.
-  const page = await pageContent('plan');
+  // CAMP-441: the CMS row `plan` drives the banner only (title, ticker); meta,
+  // robots and breadcrumbs stay in code. A missing row, or an API that does
+  // not answer, keeps the page up with its own title.
+  const page = await pageContent('plan').catch(() => null);
   const title = page?.title ?? 'Trip planner';
   const crumbs = [
     { name: 'CampTribe', path: '/' },
@@ -61,13 +62,12 @@ export default async function PlanPage() {
       <script {...jsonLdProps(breadcrumbList(crumbs))} />
 
       <LayeredBanner
+        compact
         headingLevel={1}
         background={{ src: '/banners/routes.webp' }}
         tickerText={tickerOf({ bannerTicker: page?.bannerTicker, title })}
         heading={title}
-        description={page?.metaDescription ?? undefined}
-        minHeight="min(48svh, 380px)"
-        textSize={{ desktop: '140px', mobile: '48px' }}
+        textSize={{ desktop: '80px', mobile: '36px' }}
       />
 
       {/* 🔴 Перед формою, а не під нею, і в виданому HTML, а не після
@@ -140,7 +140,7 @@ export default async function PlanPage() {
           </li>
         </Block>
       </section>
-      <MoreForTheTrip testId="plan-more" features={ROUTES_AND_GUIDES} />
+      <MoreForTheTrip testId="plan-more" features={await nextSteps()} />
     </main>
   );
 }

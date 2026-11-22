@@ -17,7 +17,7 @@ import { Block } from '@/components/layout';
 import { LayeredBanner } from '@/components/layered-banner';
 import { MoreForTheTrip } from '@/components/more-for-the-trip';
 import { pageContent, tickerOf } from '@/lib/page-content';
-import { ROUTES_AND_GUIDES } from '@/lib/next-steps';
+import { nextSteps } from '@/lib/next-steps';
 
 // CAMP-67 — /search.
 //
@@ -50,7 +50,7 @@ export default async function SearchPage() {
 
   const routeCount = (await getRoutes()).length;
   // CAMP-441: banner words from the CMS row `search`; a missing row keeps the page.
-  const page = await pageContent('search');
+  const page = await pageContent('search').catch(() => null);
   const title = page?.title ?? 'Search';
 
   return (
@@ -89,13 +89,12 @@ export default async function SearchPage() {
           заголовок і текст не розʼїжджаються. */}
       <LayeredBanner
         className="mt-4"
+        compact
         headingLevel={1}
         background={{ src: '/banners/eu-dawn.webp' }}
         tickerText={tickerOf({ bannerTicker: page?.bannerTicker, title })}
         heading={title}
-        description={page?.metaDescription ?? undefined}
-        minHeight="min(48svh, 380px)"
-        textSize={{ desktop: '140px', mobile: '48px' }}
+        textSize={{ desktop: '80px', mobile: '36px' }}
       />
 
       <div className="mt-6 text-center">
@@ -186,7 +185,7 @@ export default async function SearchPage() {
           </li>
         </ul>
       </section>
-      <MoreForTheTrip testId="search-more" features={ROUTES_AND_GUIDES} />
+      <MoreForTheTrip testId="search-more" features={await nextSteps()} />
     </main>
   );
 }

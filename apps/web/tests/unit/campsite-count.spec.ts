@@ -280,6 +280,23 @@ test.describe("поверхні справді кличуть помічники
     );
   });
 
+  // CAMP-441: the banner's words are CMS; the CMS being down must not take
+  // the search page with it (a 500 and a missing row both keep the page).
+  test("🔴 /search: CMS відповів 500 — сторінка стоїть, число правдиве", async () => {
+    await withApi(
+      {
+        "/spots/summary": { body: SUMMARY },
+        "/spots/countries": { body: [] },
+        "/pages/search": { status: 500, body: {} },
+      },
+      async () => {
+        const html = await renderAsyncComponent(SearchPage, undefined as never);
+        expect(html).toContain("ct-banner");
+        expect(visibleText(html)).toContain("52,501 campsites across");
+      },
+    );
+  });
+
   // 🔴 І ЩАСЛИВИЙ ШЛЯХ ТЕЖ, бо випадки вище зелені й тоді, коли сторінка
   // ЗАВЖДИ друкує речення без числа. «Не бреше» і «каже правду» — два
   // різні твердження, і перше саме по собі задовольняє мовчун.

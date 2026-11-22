@@ -7,7 +7,7 @@ import { Block } from '@/components/layout';
 import { LayeredBanner } from '@/components/layered-banner';
 import { MoreForTheTrip } from '@/components/more-for-the-trip';
 import { pageContent, tickerOf } from '@/lib/page-content';
-import { ROUTES_AND_GUIDES } from '@/lib/next-steps';
+import { nextSteps } from '@/lib/next-steps';
 
 // CAMP-55 — the packing list.
 //
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 
 export default async function PackingListPage() {
   // CAMP-441: banner words from the CMS row `camper-packing-list`.
-  const page = await pageContent('camper-packing-list');
+  const page = await pageContent('camper-packing-list').catch(() => null);
   const title = page?.title ?? 'Camper packing list';
   return (
     <main className="mx-auto max-w-wrap px-4 py-10 xl:px-6">
@@ -46,13 +46,12 @@ export default async function PackingListPage() {
       />
 
       <LayeredBanner
+        compact
         headingLevel={1}
         background={{ src: '/banners/tools.webp' }}
         tickerText={tickerOf({ bannerTicker: page?.bannerTicker, title })}
         heading={title}
-        description={page?.metaDescription ?? undefined}
-        minHeight="min(48svh, 380px)"
-        textSize={{ desktop: '140px', mobile: '48px' }}
+        textSize={{ desktop: '80px', mobile: '36px' }}
       />
       <Block as="p" measure="read" className="mt-4 text-ink-2">
         Answer four things and the list adjusts: a tent needs a mallet and
@@ -88,7 +87,7 @@ export default async function PackingListPage() {
         </Link>{' '}
         uses this week&rsquo;s real fuel prices for every EU country.
       </p>
-      <MoreForTheTrip testId="packing-more" features={ROUTES_AND_GUIDES} />
+      <MoreForTheTrip testId="packing-more" features={await nextSteps()} />
     </main>
   );
 }

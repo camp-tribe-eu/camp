@@ -15,7 +15,7 @@ import {
 import { Block, PageShell } from '@/components/layout';
 import { LayeredBanner } from '@/components/layered-banner';
 import { MoreForTheTrip } from '@/components/more-for-the-trip';
-import { ROUTES_AND_GUIDES } from '@/lib/next-steps';
+import { nextSteps } from '@/lib/next-steps';
 
 // CAMP-525: /camping/winter — what is recorded as open in winter, and what
 // winter camping runs short of.
@@ -201,7 +201,7 @@ export default async function WinterPage() {
           )}
         </section>
       )}
-      <MoreForTheTrip testId="winter-more" features={ROUTES_AND_GUIDES} />
+      <MoreForTheTrip testId="winter-more" features={await nextSteps()} />
     </PageShell>
   );
 }
