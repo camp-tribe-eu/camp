@@ -46,6 +46,7 @@ import { Block, PageShell } from '@/components/layout';
 import { ArtStyle, MarkedArt, OutlineArt, RegionSymbol } from '@/components/place-art';
 import { dotMap, outlinePath, type DotMap } from '@/lib/mini-map';
 import { regionPoints } from '@/lib/region-points';
+import { MEDIA_ROW_CSS } from './media-row-css';
 
 // CAMP-71, level 2: the region hub. Shared by /camping/{c}/{r},
 // /camping/{c}/{r}/page/{n} and /camping/{c}/{r}/filter?… so the first
@@ -418,7 +419,7 @@ const REGION_CSS = `
 .ct-region{display:grid;gap:12px;margin-top:24px}
 .ct-region__text > * + *{margin-top:24px}
 .ct-region__results{scroll-margin-top:calc(var(--ct-header-h,63px) + 24px)}
-.ct-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;list-style:none;margin:24px 0 0;padding:0}
+.ct-cards{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:4px;list-style:none;margin:24px 0 0;padding:0}
 .ct-card{display:flex}
 .ct-card__link{display:flex;flex-direction:column;width:100%;height:100%;padding:4px;border-radius:var(--r,16px);background-color:var(--color-surface-2);color:inherit;text-decoration:none}
 .ct-card__image{position:relative;display:block;flex:none;overflow:hidden;padding-top:56.25%;margin-bottom:4px;border-radius:calc(var(--r,16px) * .75);background-color:var(--color-surface)}
@@ -431,9 +432,10 @@ const REGION_CSS = `
 .ct-card__button > span{width:100%}
 a.ct-card__link:focus-visible{outline:2px solid var(--color-heading);outline-offset:2px}
 @media(hover:hover),(pointer:fine){a.ct-card__link:hover .ct-card__title{text-decoration:underline}a.ct-card__link:hover .ct-card__button > span{border-color:var(--color-line-blue)}}
-@media(min-width:768px){.ct-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+@media(min-width:768px){.ct-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(min-width:1200px){.ct-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:992px){.ct-region{grid-template-columns:repeat(2,minmax(0,1fr))}.ct-region__map{position:sticky;top:calc(var(--ct-header-h,63px) + 24px);align-self:start}.ct-card__link{padding:8px}}
-`;
+${MEDIA_ROW_CSS}`;
 
 /** The one symbol of the region's cloud on a page; every outline-less card uses it. */
 const CLOUD_ID = 'ct-region-cloud';

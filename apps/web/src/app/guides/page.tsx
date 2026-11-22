@@ -119,7 +119,7 @@ export default async function GuidesIndex() {
             {countries.length} countries.
           </p>
 
-          <section className="mt-10">
+          <section className="mt-10 ct-reveal">
             <h2 className="text-xl md:text-[25px]">By question</h2>
             {/* CAMP-443 (2): the one card of the whole site — picture
                 left, title, text, one named button. */}
@@ -138,7 +138,7 @@ export default async function GuidesIndex() {
             </div>
           </section>
 
-          <section className="mt-10">
+          <section className="mt-10 ct-reveal">
             <h2 className="text-xl md:text-[25px]">By country</h2>
             <div className="mt-4">
               <MediaCards
@@ -156,7 +156,7 @@ export default async function GuidesIndex() {
           </section>
 
           {lost.length > 0 && (
-            <section className="mt-10">
+            <section className="mt-10 ct-reveal">
               <h2 className="text-xl md:text-[25px]">
                 Not filed anywhere
               </h2>

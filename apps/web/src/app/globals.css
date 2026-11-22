@@ -991,3 +991,23 @@ html[data-persona="owner"] [data-persona-only="renter"],
 html[data-persona="renter"] [data-persona-only="owner"] {
   display: none;
 }
+
+/* CAMP-443/4 — /guides: розділи зʼявляються при прокрутці. Лише CSS: де
+   браузер не вміє `animation-timeline: view()`, розділ просто стоїть на
+   місці (нічого не ховається до скрипта). `reduce` — без руху. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ct-reveal {
+      animation: ct-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes ct-reveal {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-reveal { animation: none; opacity: 1; transform: none; }
+}
