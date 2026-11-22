@@ -5,6 +5,7 @@ import { AMENITY_LABEL, countryName } from '@/lib/api';
 import {
   EXAMPLE,
   fieldOrder,
+  FUEL_TYPES,
   MAX_DAYS,
   MAX_VIA,
   viaField,
@@ -14,6 +15,7 @@ import {
   type LegResult,
   type PlanDraft,
   type PlanErrors,
+  type PlanFuel,
   type PlanField,
   type PlanOutcome,
   type PlannedDay,
@@ -24,6 +26,9 @@ import {
   type TripRequest,
   type VehicleType,
 } from '@/lib/plan';
+import { StaleFuelNotice } from '@/components/stale-fuel-notice';
+import { fuelAnswer } from '@/lib/plan-fuel';
+import { euros, longDate } from '@/lib/fuel';
 import type { SavedTrip } from '@/lib/plan-save';
 import { SOURCES, formatUpdated } from '@/lib/sources';
 import { Button } from '@/components/button';
@@ -64,6 +69,7 @@ export const fieldId = (f: PlanField): string => `plan-${f}`;
 const PLACES_HINT_ID = 'plan-places-hint';
 const DAYS_HINT_ID = 'plan-days-hint';
 const VEHICLE_HINT_ID = 'plan-vehicle-hint';
+const FUEL_HINT_ID = 'plan-fuel-hint';
 const errorId = (f: PlanField) => `${fieldId(f)}-error`;
 
 const LABEL = 'block text-sm font-medium text-ink-2';
@@ -156,6 +162,7 @@ export interface PlanFormViewProps {
   onEdit: (field: PlanField, value: string) => void;
   onPick: (field: 'from' | 'to' | `via-${string}`, place: ChosenPlace) => void;
   onVehicleType: (value: '' | VehicleType) => void;
+  onFuelType: (value: '' | PlanFuel) => void;
   onRoundTrip: (value: boolean) => void;
   onAddVia: () => void;
   onRemoveVia: (id: string) => void;
@@ -445,6 +452,51 @@ export function PlanFormView(p: PlanFormViewProps) {
               here.
             </p>
           </div>
+        </fieldset>
+
+        {/* 442/9: єдине з полів транспорту, яке планувальник справді використовує
+            — для кошторису пального під маршрутом. Порожня витрата — цифри немає. */}
+        <fieldset className="rounded border border-line-2 p-3" aria-describedby={FUEL_HINT_ID}>
+          <legend className="px-1 text-sm font-medium text-ink-2">Fuel cost (optional)</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Select
+              id="plan-fuel-type"
+              label="Fuel type"
+              value={draft.vehicle.fuel}
+              disabled={!ready}
+              onChange={(v) => p.onFuelType(v as '' | PlanFuel)}
+            >
+              <option value="">Not specified</option>
+              {FUEL_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t === 'diesel' ? 'Diesel' : 'Petrol'}
+                </option>
+              ))}
+            </Select>
+            <div>
+              <label className={LABEL} htmlFor={fieldId('consumption')}>
+                Consumption, L/100 km
+              </label>
+              <input
+                id={fieldId('consumption')}
+                name="consumption"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                disabled={!ready}
+                value={draft.vehicle.consumption}
+                onChange={(e) => p.onEdit('consumption', e.target.value)}
+                aria-invalid={errors.consumption ? true : undefined}
+                aria-describedby={describedBy(FUEL_HINT_ID, errors.consumption && errorId('consumption'))}
+                className={`${FIELD} ${border(!!errors.consumption)}`}
+              />
+              <ErrorLine field="consumption" errors={errors} />
+            </div>
+          </div>
+          <p id={FUEL_HINT_ID} data-testid="fuel-hint" className={HINT}>
+            Fill in both to see what the distance would cost in fuel. Leave consumption empty and no
+            figure is shown: we do not guess it. No LPG: the price data we hold has none.
+          </p>
         </fieldset>
       </div>
 
@@ -981,7 +1033,45 @@ function OutcomeBody({
 }
 
 /** Поїздка з одного перегону — так само, як до CAMP-456; з кількох — перегін за перегоном. */
-function TripBody({ request, legs }: { request: TripRequest; legs: LegResult[] }) {
+function FuelCost({ request, legs, now }: { request: TripRequest; legs: LegResult[]; now: Date }) {
+  const a = fuelAnswer(request, legs);
+  if (a.status === 'not-asked') return null;
+  const heading = <h3 className="mt-4 text-xs uppercase tracking-[0.08em] text-ink-2">Fuel for this distance</h3>;
+  if (a.status !== 'estimated') {
+    const why = {
+      'no-fuel-type': 'Choose a fuel type in the form to see a fuel cost.',
+      incomplete: 'Not every leg has a plan, so there is no fuel cost.',
+      'no-price': 'There is no price for this fuel, so no fuel cost is shown.',
+    }[a.status];
+    return (
+      <div data-testid="fuel-cost">
+        {heading}
+        <p className="mt-2 text-sm text-ink-2">{why}</p>
+      </div>
+    );
+  }
+  const e = a.estimate;
+  return (
+    <div data-testid="fuel-cost">
+      {heading}
+      <StaleFuelNotice now={now} />
+      {/* 🔴 «Щонайменше», і цілі євро ВГОРУ: пряма не довша за дорогу, тож це
+          нижня межа, а центи з неї були б хибною точністю. */}
+      <p className="mt-2 text-ink">
+        <strong data-testid="fuel-cost-value">At least {euros(Math.ceil(e.cost), 0)}</strong> in {e.fuel}: {e.litres.toLocaleString('en-GB')}{' '}
+        litres over {distance(e.straightM)} {STRAIGHT_LINE}, at {euros(e.pricePerLitre, 3)} a litre.
+      </p>
+      <p className="mt-1 text-sm text-ink-2">
+        Price: {e.priceFrom}, European Commission Weekly Oil Bulletin of {longDate(e.bulletinDate)}.{' '}
+        <Link className="underline" href="/tools/camper-trip-cost">
+          Trip cost calculator
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+function TripBody({ request, legs, now }: { request: TripRequest; legs: LegResult[]; now: Date }) {
   const multi = legs.length > 1;
   const plans = legs.flatMap((l) => (l.outcome.status === 'planned' ? [l.outcome.plan] : []));
   const nights = plans.reduce((s, p) => s + p.days.filter((d) => d.night).length, 0);
@@ -1026,6 +1116,7 @@ function TripBody({ request, legs }: { request: TripRequest; legs: LegResult[] }
         </div>
       )}
       {plans.length > 0 && <HowChosen plan={plans[0]} multi={multi} />}
+      <FuelCost request={request} legs={legs} now={now} />
       {/* Що запитано, друкується, коли планувальник ВІДПОВІВ (план чи відмова).
           Коли він мовчить чи ліміт вичерпано, форма поруч і так тримає все. */}
       {legs.some((l) => l.outcome.status !== 'failed' && l.outcome.status !== 'throttled') && (
@@ -1044,7 +1135,7 @@ function TripBody({ request, legs }: { request: TripRequest; legs: LegResult[] }
   );
 }
 
-function RunBody({ run }: { run: PlanRun }) {
+function RunBody({ run, now }: { run: PlanRun; now: Date }) {
   switch (run.phase) {
     case 'idle':
       return (
@@ -1057,11 +1148,11 @@ function RunBody({ run }: { run: PlanRun }) {
     case 'pending':
       return <p>Asking the planner…</p>;
     case 'done':
-      return <TripBody request={run.request} legs={run.legs} />;
+      return <TripBody request={run.request} legs={run.legs} now={now} />;
   }
 }
 
-export function PlanOutcomePanel({ run }: { run: PlanRun }) {
+export function PlanOutcomePanel({ run, now = new Date() }: { run: PlanRun; now?: Date }) {
   return (
     <aside
       aria-labelledby="plan-result-heading"
@@ -1075,7 +1166,7 @@ export function PlanOutcomePanel({ run }: { run: PlanRun }) {
           яку бачив у документі раніше. Створена разом із відповіддю, вона
           змовчала б. */}
       <div aria-live="polite" data-testid="plan-result" className="mt-4 text-ink-2">
-        <RunBody run={run} />
+        <RunBody run={run} now={now} />
       </div>
     </aside>
   );

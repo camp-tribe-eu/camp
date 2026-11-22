@@ -143,12 +143,19 @@ test.describe('checkDraft', () => {
   test('🔴 до джерела йде рівно три ключі на перегін, і жодного транспорту: його ніхто не читає', async () => {
     const r = checkDraft({
       ...GOOD,
-      vehicle: { type: 'motorhome', height: '3,1', length: '7.4', weight: '3.5' },
+      vehicle: { type: 'motorhome', height: '3,1', length: '7.4', weight: '3.5', consumption: '', fuel: '' },
     });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     // Габарити пройшли перевірку й лежать у запиті поїздки...
-    expect(r.trip.vehicle).toEqual({ type: 'motorhome', heightM: 3.1, lengthM: 7.4, weightT: 3.5 });
+    expect(r.trip.vehicle).toEqual({
+      type: 'motorhome',
+      heightM: 3.1,
+      lengthM: 7.4,
+      weightT: 3.5,
+      consumptionL100: null,
+      fuel: null,
+    });
     // ...але те, що отримує джерело, — лише `from`, `to`, `days`.
     const seen: PlanRequest[] = [];
     await planTrip(async (req) => {
@@ -170,9 +177,9 @@ test.describe('checkDraft', () => {
   test('fieldOrder: «звідки», проміжні, «куди», дні, габарити — у порядку екрана', () => {
     // Підсумок помилок іде в цьому порядку; поле, якого тут немає,
     // мовчки випало б із підсумку.
-    expect(fieldOrder(EMPTY_DRAFT)).toEqual(['from', 'to', 'days', 'height', 'length', 'weight']);
+    expect(fieldOrder(EMPTY_DRAFT)).toEqual(['from', 'to', 'days', 'height', 'length', 'weight', 'consumption']);
     const withVia = { ...EMPTY_DRAFT, via: [{ id: '4', text: '', place: null }, { id: '2', text: '', place: null }] };
-    expect(fieldOrder(withVia)).toEqual(['from', 'via-4', 'via-2', 'to', 'days', 'height', 'length', 'weight']);
+    expect(fieldOrder(withVia)).toEqual(['from', 'via-4', 'via-2', 'to', 'days', 'height', 'length', 'weight', 'consumption']);
   });
 
   test('🔴 пробіли замість координат — це порожньо, і повідомлення називає приклад', () => {
@@ -205,6 +212,7 @@ test.describe('checkDraft', () => {
     expect(ok.ok && ok.trip.stops[0]).toEqual({
       label: 'Bled, Slovenia',
       point: { lat: 46.3683, lon: 14.1146 },
+      country: 'si',
     });
     // Рядок у полі розійшовся з обраним місцем: форма не знає, що це за місце.
     expect(errorsOf({ ...picked, from: 'Bled, Slovenia ' + 'x' }).from).toContain('is not guessed.');

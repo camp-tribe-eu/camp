@@ -64,37 +64,39 @@ export default function PlanPage() {
       <Block
         measure="read"
         data-testid="planner-status"
-        className="mt-6 rounded-card border border-amber bg-surface-2 p-4 text-ink"
+        className="mt-6 rounded-card xl:max-w-none border border-amber bg-surface-2 p-4 text-ink"
       >
-        <p>
-          <strong>This planner cuts a straight line into days.</strong> Give it
-          a start, a destination, any stops on the way and a number of days,
-          and it picks a campsite from our database for each night, near where
-          that day should end, and says why.
-        </p>
-        <p className="mt-3">
-          <strong>What it does not know:</strong> the roads, so every distance
-          is a straight line and there are no driving times; the size of your
-          vehicle, so the height, length and weight you enter are saved with
-          the trip and change nothing in the plan; and whether a campsite is open on your dates.
-          Place names are looked up in our own data only, as they are written
-          locally.
-        </p>
-        {/* 🔴 Застереження — у виданому HTML, а не після гідратації, і воно
-            стоїть тут, перед формою, а не в підвалі: юридично воно потрібне,
-            а не бажане (CAMP-456, п. 8; слова власника — «дані наведені для
-            вашої інформації й можуть відрізнятись від реальних умов»). Тест
-            читає саме цей вузол у виданому документі. */}
-        <p data-testid="plan-disclaimer" className="mt-3">
-          <strong>For your information only.</strong> Everything here may
-          differ from real conditions. CampTribe is not a navigation app. The
-          data can be wrong or out of date, so you use this at your own
-          discretion and risk. More in{' '}
-          <Link className="underline" href="/legal/disclaimer">
-            What we do and do not know
-          </Link>
-          .
-        </p>
+        <div className="grid gap-4 xl:grid-cols-3">
+          <p>
+            <strong>This planner cuts a straight line into days.</strong> Give it
+            a start, a destination, any stops on the way and a number of days,
+            and it picks a campsite from our database for each night, near where
+            that day should end, and says why.
+          </p>
+          <p>
+            <strong>What it does not know:</strong> the roads, so every distance
+            is a straight line and there are no driving times; the size of your
+            vehicle, so the height, length and weight you enter are saved with
+            the trip and change nothing in the plan; and whether a campsite is open on your dates.
+            Place names are looked up in our own data only, as they are written
+            locally.
+          </p>
+          {/* 🔴 Застереження — у виданому HTML, а не після гідратації, і воно
+              стоїть тут, перед формою, а не в підвалі: юридично воно потрібне,
+              а не бажане (CAMP-456, п. 8; слова власника — «дані наведені для
+              вашої інформації й можуть відрізнятись від реальних умов»). Тест
+              читає саме цей вузол у виданому документі. */}
+          <p data-testid="plan-disclaimer">
+            <strong>For your information only.</strong> Everything here may
+            differ from real conditions. CampTribe is not a navigation app. The
+            data can be wrong or out of date, so you use this at your own
+            discretion and risk. More in{' '}
+            <Link className="underline" href="/legal/disclaimer">
+              What we do and do not know
+            </Link>
+            .
+          </p>
+        </div>
       </Block>
 
       <PlanForm />

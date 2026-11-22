@@ -194,14 +194,17 @@ export default function PlanForm() {
   };
 
   return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:items-start">
+    <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)] xl:items-start">
+      {/* 🔴 Липка лише від 1200 px (`xl`), як і шапка з горизонтальним меню: нижче
+          сайт у бургері, форма й результат стоять одне під одним, і липка форма
+          закрила б результат (442/16). */}
       {/* 🔴 Форма липка, а результат скролиться (як картка товару в темі). Висота
           липкої колонки обмежена вікном, а лишок прокручується всередині: форма
           з проміжними точками вища за екран, і без межі її низ був би
           недосяжний. */}
       <div
         data-testid="plan-sticky"
-        className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
+        className="xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto"
       >
         <PlanFormView
           draft={state.draft}
@@ -212,6 +215,7 @@ export default function PlanForm() {
           onEdit={(field, value) => dispatch({ type: 'edit', field, value })}
           onPick={(field, place) => dispatch({ type: 'pick', field, place })}
           onVehicleType={(value) => dispatch({ type: 'vehicle-type', value })}
+          onFuelType={(value) => dispatch({ type: 'fuel-type', value })}
           onRoundTrip={(value) => dispatch({ type: 'round-trip', value })}
           onAddVia={() => dispatch({ type: 'add-via' })}
           onRemoveVia={(id) => dispatch({ type: 'remove-via', id })}

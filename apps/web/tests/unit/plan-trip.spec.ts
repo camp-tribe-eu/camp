@@ -112,12 +112,12 @@ test.describe('fieldOrder', () => {
   test('«звідки», проміжні, «куди», дні, габарити — у порядку екрана', () => {
     // Підсумок помилок іде в цьому порядку; поле, якого тут немає,
     // мовчки випало б із підсумку.
-    expect(fieldOrder(EMPTY_DRAFT)).toEqual(['from', 'to', 'days', 'height', 'length', 'weight']);
+    expect(fieldOrder(EMPTY_DRAFT)).toEqual(['from', 'to', 'days', 'height', 'length', 'weight', 'consumption']);
     const via = [
       { id: '4', text: '', place: null },
       { id: '2', text: '', place: null },
     ];
-    expect(fieldOrder({ via })).toEqual(['from', 'via-4', 'via-2', 'to', 'days', 'height', 'length', 'weight']);
+    expect(fieldOrder({ via })).toEqual(['from', 'via-4', 'via-2', 'to', 'days', 'height', 'length', 'weight', 'consumption']);
   });
 });
 
@@ -172,7 +172,7 @@ test.describe('checkDraft — проміжні точки, зворотний ш
 
   test('🔴 габарити: межі включно, кома й крапка, пусте — без помилки, поза межею — з нею', () => {
     const sizes = (vehicle: Partial<PlanDraft['vehicle']>) =>
-      errorsOf({ ...BASE, vehicle: { type: '', height: '', length: '', weight: '', ...vehicle } });
+      errorsOf({ ...BASE, vehicle: { type: '', height: '', length: '', weight: '', consumption: '', fuel: '', ...vehicle } });
     expect(sizes({})).toEqual({});
     expect(sizes({ height: '1', length: '2', weight: '0.5' })).toEqual({});
     expect(sizes({ height: '4.5', length: '18,75', weight: '44' })).toEqual({});
@@ -287,7 +287,7 @@ test.describe('planReducer — проміжні точки, зворотний �
   test('🔴 обране місце приймається, а змінене після вибору — вже ні', () => {
     const picked = act(initialState(), { type: 'load', draft: BASE }, { type: 'pick', field: 'from', place: bled });
     const ok = checkDraft(picked.draft);
-    expect(ok.ok && ok.trip.stops[0]).toEqual({ label: 'Bled, Slovenia', point: { lat: 46.3683, lon: 14.1146 } });
+    expect(ok.ok && ok.trip.stops[0]).toEqual({ label: 'Bled, Slovenia', point: { lat: 46.3683, lon: 14.1146 }, country: 'si' });
     const changed = act(picked, { type: 'edit', field: 'from', value: 'Bled, Slovenia x' });
     expect(errorsOf(changed.draft).from).toContain('is not guessed.');
     // Місце лишилось у чернетці, а в полі координати: перемагають координати як вписані.
