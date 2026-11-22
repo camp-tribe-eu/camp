@@ -111,7 +111,7 @@ export default function ThemeToggle() {
       data-theme-choice={ready ? choice : undefined}
       aria-label={LABEL[choice]}
       title={LABEL[choice]}
-      className="flex size-12 items-center justify-center rounded-full text-heading"
+      className="ct-glass-btn flex size-12 items-center justify-center rounded-full text-heading ct-button-motion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-blue group-data-[stacked=true]/header:text-[#fff]"
     >
       {choice === 'dark' ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

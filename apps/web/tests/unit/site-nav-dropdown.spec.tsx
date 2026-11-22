@@ -146,3 +146,42 @@ test.describe("🔴 CAMP-448 — діти в підвалі", () => {
   });
 });
 
+
+test.describe("🔴 CAMP-441/1 — Tools і About мають той самий вигляд панелі, що мега-меню", () => {
+  const MEGA: NavItem = {
+    href: "/camping",
+    label: "Campsites",
+    children: Array.from({ length: 7 }, (_, i) => ({
+      href: `/camping/c${i}`,
+      label: `C${i}`,
+      children: [],
+    })),
+  };
+  const nav = mainNav(renderComponent(SiteHeader, { nav: [MEGA, TOOLS] }));
+  const panelOf = (href: string, testid: string) => {
+    const li = new RegExp(`data-nav-parent="${href.replace("/", "\\/")}"[\\s\\S]*?</li>\\s*(?=<li|$)`).exec(nav)?.[0] ?? "";
+    return new RegExp(`<div\\b[^>]*data-testid="${testid}"[^>]*class="([^"]*)"`).exec(li)?.[1] ?? "";
+  };
+
+  test("рамка, радіус, тло, тінь, відступ і рядок-посилання — однакові", () => {
+    const simple = panelOf("/tools", "dropdown-panel");
+    const mega = panelOf("/camping", "mega-panel");
+    expect(simple, "панелі Tools немає в HTML").not.toBe("");
+    expect(mega, "мега-панелі немає в HTML").not.toBe("");
+    for (const cls of ["rounded-card", "border", "border-line-2", "bg-surface", "p-6", "shadow-[var(--shadow-pop)]"]) {
+      expect(simple.split(/\s+/), `у панелі Tools немає ${cls}`).toContain(cls);
+      expect(mega.split(/\s+/), `у мега-панелі немає ${cls}`).toContain(cls);
+    }
+    // Рядок-посилання: та сама висота й підсвітка, що в мега-панелі.
+    const tag = /<a\b[^>]*href="\/tools\/camper-trip-cost"[^>]*>/.exec(nav)?.[0] ?? "";
+    const link = /class="([^"]*)"/.exec(tag)?.[1] ?? "";
+    expect(link.split(/\s+/)).toEqual(expect.arrayContaining(["min-h-10", "rounded-md", "hover:bg-surface-2"]));
+  });
+
+  test("кнопка-розкривач Tools клавіатурна: aria-expanded, aria-controls і видимий фокус", () => {
+    const btn = /<button\b[^>]*aria-expanded[^>]*>/.exec(nav.slice(nav.indexOf('data-nav-parent="/tools"')))?.[0] ?? "";
+    expect(btn).toContain('aria-expanded="false"');
+    expect(btn).toMatch(/aria-controls="[^"]+"/);
+    expect(btn).toContain("focus-visible:outline-2");
+  });
+});

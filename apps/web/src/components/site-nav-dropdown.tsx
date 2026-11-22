@@ -229,22 +229,41 @@ export function NavDropdown({ item }: { item: NavItem }) {
         {mega ? (
           <MegaPanel item={item} onNavigate={close} />
         ) : (
-          <ul className="flex max-h-[min(60vh,400px)] min-w-[220px] max-w-[320px] flex-col divide-y divide-line-2 overflow-auto rounded-card border border-line-2 bg-surface shadow-[var(--shadow-pop)]">
-            {item.children.map((child) => (
-              <li key={child.href}>
-                <Link
-                  href={child.href}
-                  onClick={close}
-                  className="flex items-center px-5 py-[15px] text-base font-semibold leading-[1.44] text-heading ct-button-motion hover:bg-surface-2"
-                >
-                  {child.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SimplePanel item={item} onNavigate={close} />
         )}
       </div>
     </li>
+  );
+}
+
+/**
+ * CAMP-441/1 — той самий вигляд, що в мега-панелі: рамка, радіус, тінь,
+ * відступ 24px і рядки-посилання з однаковою висотою та підсвіткою. Власник
+ * бачив «Tools» і «About» простим списком поруч із панеллю «Campsites» і
+ * вважав їх іншим меню. Різниця лишилась одна, і вона потрібна: вужча
+ * (`w-max`), бо в двох-чотирьох пунктів немає що розкладати в колонки.
+ */
+const PANEL_SHELL =
+  "rounded-card border border-line-2 bg-surface p-6 shadow-[var(--shadow-pop)]";
+const PANEL_LINK =
+  "flex min-h-10 items-center gap-2 rounded-md px-2 text-base font-semibold text-heading ct-button-motion hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-blue";
+
+function SimplePanel({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+  return (
+    <div
+      data-testid="dropdown-panel"
+      className={`${PANEL_SHELL} max-h-[min(70vh,560px)] min-w-[220px] max-w-[320px] w-max overflow-auto`}
+    >
+      <ul>
+        {item.children.map((child) => (
+          <li key={child.href}>
+            <Link href={child.href} onClick={onNavigate} className={PANEL_LINK}>
+              {child.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -266,7 +285,7 @@ function MegaPanel({
   return (
     <div
       data-testid="mega-panel"
-      className="grid max-h-[min(70vh,560px)] gap-x-10 gap-y-6 overflow-auto rounded-card border border-line-2 bg-surface p-6 shadow-[var(--shadow-pop)]"
+      className={`${PANEL_SHELL} grid max-h-[min(70vh,560px)] gap-x-10 gap-y-6 overflow-auto`}
       style={{
         gridTemplateColumns: `repeat(${Math.min(columns.length, 3)}, minmax(0, 1fr))`,
       }}
@@ -296,7 +315,7 @@ function MegaPanel({
                 <Link
                   href={child.href}
                   onClick={onNavigate}
-                  className="flex min-h-10 items-center gap-2 rounded-md px-2 text-base font-semibold text-heading ct-button-motion hover:bg-surface-2"
+                  className={PANEL_LINK}
                 >
                   {child.flag && (
                     <Flag
