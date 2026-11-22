@@ -289,3 +289,46 @@ export function parsePageNumber(raw: string): number | null {
   const n = Number(raw);
   return n >= 2 ? n : null;
 }
+
+/**
+ * CAMP-445/5 — tag filter pills of the blog index.
+ *
+ * Tags are written by a person in Directus, so the pill list is DERIVED from
+ * the posts that exist: a tag no post carries has no pill, and nothing here
+ * is a typed list of tags. Two spellings that slug to one address ("Van Life",
+ * "van-life") are one pill (first spelling wins) so the address is unique.
+ */
+export const tagSlug = (tag: string): string =>
+  tag
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+export interface TagPill {
+  slug: string;
+  label: string;
+  count: number;
+}
+
+export function tagPills(posts: readonly { tags: readonly string[] }[]): TagPill[] {
+  const by = new Map<string, TagPill>();
+  for (const p of posts) {
+    const seen = new Set<string>();
+    for (const t of p.tags) {
+      const slug = tagSlug(t);
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      const cur = by.get(slug);
+      if (cur) cur.count += 1;
+      else by.set(slug, { slug, label: t.trim(), count: 1 });
+    }
+  }
+  return [...by.values()].sort((a, b) => a.label.localeCompare(b.label, "en"));
+}
+
+export const postsWithTag = <T extends { tags: readonly string[] }>(
+  posts: readonly T[],
+  slug: string,
+): T[] => posts.filter((p) => p.tags.some((t) => tagSlug(t) === slug));

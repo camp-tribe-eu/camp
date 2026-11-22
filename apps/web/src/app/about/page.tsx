@@ -5,6 +5,8 @@ import { alternatesFor } from "@/lib/i18n";
 import { breadcrumbList, jsonLdProps } from "@/lib/jsonld";
 import { pageContent, tickerOf } from "@/lib/page-content";
 import { PageSections } from "@/components/page-sections";
+import { AboutFigures } from "@/components/about-figures";
+import { aboutFigures } from "@/lib/about-figures";
 import { LayeredBanner } from "@/components/layered-banner";
 
 // CAMP-209 завела цю сторінку, CAMP-365 забрала з неї текст.
@@ -42,6 +44,8 @@ export default async function About() {
   const page = await pageContent(SLUG);
   if (!page) notFound();
 
+  const figures = await aboutFigures();
+
   const crumbs = [
     { name: "CampTribe", path: "/" },
     { name: page.title, path: `/${SLUG}` },
@@ -72,6 +76,8 @@ export default async function About() {
         minHeight="min(52svh, 420px)"
         textSize={{ desktop: "160px", mobile: "56px" }}
       />
+
+      <AboutFigures figures={figures} />
 
       <div className="mt-6">
         <PageSections sections={page.sections} />
