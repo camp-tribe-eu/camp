@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import type { DotMap } from "@/lib/mini-map";
 import { rankRegions } from "./country-panel";
 import { ArtStyle, RegionArt } from "./place-art";
+import { MEDIA_ROW_CSS } from "./media-row-css";
 import { REGION_EMBLEM_CSS, RegionEmblem } from "./region-emblem";
 
 /**
@@ -125,7 +126,7 @@ a.ct-rtile:focus-visible{outline:2px solid var(--color-heading);outline-offset:2
 @media(min-width:768px){.ct-rtiles__col{width:25%}}
 @media(min-width:992px){.ct-rtiles__row{row-gap:12px}.ct-rtile{padding:8px;padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){.ct-rtile__image-wrapper .ct-art,.ct-rtile__link{transition:none}}
-`;
+${MEDIA_ROW_CSS}`;
 
 export function RegionTiles({
   country,
