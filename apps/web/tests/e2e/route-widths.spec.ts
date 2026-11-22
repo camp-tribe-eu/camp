@@ -72,13 +72,25 @@ test.describe('CAMP-459: вузькі секції стоять по центр�
     expect(span, `ширини всередині: ${widths.join(', ')}`).toBeLessThanOrEqual(2);
   });
 
-  test('широкі блоки лишаються на всю ширину', async ({ page }) => {
-    // 🔴 Протилежна половина правила, і без неї попередні два тести
-    // пройшли б на сторінці, де ВСЕ звужене до 840 — тобто на іншому
-    // дефекті.
+  test('🔴 перелік етапів центрований на читальній ширині (CAMP-443/25)', async ({ page }) => {
+    // Секція етапів — блок на всю ширину, але ВЕСЬ її вміст (заголовок,
+    // вступ, картка пального, перелік етапів із кемпінгами й сервісами)
+    // читальна колонка, тож ширину секції міряти нема сенсу: вона
+    // «широка» за побудовою. Міряється сам перелік: вужчий за 1200 й
+    // рівні відступи, і ніщо всередині не вилазить за його межі.
     await page.goto(await firstRoute());
-    const stages = await gaps(page, '[aria-labelledby="stages-heading"]');
-    expect(stages.w, `секція етапів завширшки ${stages.w} px`).toBeGreaterThan(1200);
+    const list = await gaps(page, '[data-testid="route-stages"]');
+    expect(list.w, `перелік етапів завширшки ${list.w} px`).toBeLessThan(1200);
+    expect(
+      Math.abs(list.left - list.right),
+      `відступи: ліворуч ${list.left} px, праворуч ${list.right} px`,
+    ).toBeLessThanOrEqual(2);
+    const overflow = await page.evaluate(() => {
+      const ol = document.querySelector('[data-testid="route-stages"]')!.getBoundingClientRect();
+      return [...document.querySelectorAll('[data-testid="route-stages"] *')]
+        .filter((e) => e.getBoundingClientRect().right > ol.right + 1).length;
+    });
+    expect(overflow, 'елементів, що вилазять за перелік етапів').toBe(0);
   });
 
   test('горизонтального скролу немає', async ({ page }) => {

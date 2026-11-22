@@ -385,9 +385,9 @@ function ServiceRow({
         data-testid={`service-${kind}-absent`}
       >
         <dt className="flex items-start gap-2 text-sm font-semibold text-heading">
-          <ServiceIcon kind={kind} />
-          <span>{label}</span>
-        </dt>
+        <ServiceIcon kind={kind} />
+        <span>{label}</span>
+      </dt>
         <dd className="text-sm leading-6 text-ink-2">
           {/* 🔴 "Our database holds none", never "there is none". We can
               make the first statement and not the second, and a driver
@@ -412,9 +412,9 @@ function ServiceRow({
       data-testid={`service-${kind}`}
     >
       <dt className="flex items-start gap-2 text-sm font-semibold text-heading">
-          <ServiceIcon kind={kind} />
-          <span>{label}</span>
-        </dt>
+        <ServiceIcon kind={kind} />
+        <span>{label}</span>
+      </dt>
       <dd className="text-sm leading-6">
         <span className={point.name ? 'text-heading' : 'text-ink-2 italic'}>
           {name}

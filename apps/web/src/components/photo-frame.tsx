@@ -78,6 +78,7 @@ export function PhotoFrame({
   hero = false,
   className,
   loading = "lazy",
+  sizes = SIZES.full,
 }: {
   /** Вирішене зображення або `null` — тоді заглушка. */
   image: PhotoImage | null;
@@ -88,6 +89,8 @@ export function PhotoFrame({
   hero?: boolean;
   className?: string;
   loading?: "lazy" | "eager";
+  /** Що читач бере з srcset; герой — на всю ширину, картка в сітці — половину. */
+  sizes?: string;
 }) {
   const src = image?.src.trim() ?? "";
   const classes = ["ct-photo", hero ? "ct-photo--hero" : null, className]
@@ -121,7 +124,7 @@ export function PhotoFrame({
         className="ct-photo__image"
         src={src}
         srcSet={srcSetFor(src)}
-        sizes={srcSetFor(src) ? SIZES.full : undefined}
+        sizes={srcSetFor(src) ? sizes : undefined}
         alt={image?.alt ?? ""}
         loading={loading}
         data-testid="photo-image"

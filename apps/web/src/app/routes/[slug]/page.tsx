@@ -264,7 +264,8 @@ export default async function RoutePage(props: { params: Promise<Params> }) {
             як «What this route is for» і картка пального під ними. Заміряно
             на проді 19.11 (вікно 1700): `h2` 1652 ліворуч, абзац 840
             ЛІВОРУЧ, картка 840 ПО ЦЕНТРУ — три різні лінії в одній секції.
-            Широким лишається тільки сам перелік етапів. */}
+            Перелік етапів нижче — теж читальна колонка (CAMP-443/25), тож
+            уся секція вузька; на всю ширину в ній нічого немає. */}
         <h2 id="stages-heading" className={`text-xl md:text-[25px] ${READ_CENTERED}`}>
           The stages
         </h2>

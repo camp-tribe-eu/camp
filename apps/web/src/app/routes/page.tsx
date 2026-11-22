@@ -26,7 +26,6 @@ import { LayeredBanner } from "@/components/layered-banner";
 import { PageSections } from "@/components/page-sections";
 import { pageContent, tickerOf } from "@/lib/page-content";
 import { pagePhoto } from "@/lib/page-photos";
-import { getPhotoSlot } from "@/lib/photo-slot";
 
 // CAMP-3 / CAMP-45 — the route library index.
 //
@@ -59,12 +58,6 @@ export default async function RoutesIndex() {
   // 🔴 КАТАЛОГ МАРШРУТІВ — НАШІ ВЛАСНІ ЗАПИСИ, вступ — CMS. Відмова
   // бази прибирає лише вступ, а не сторінку.
   const page = await pageContent("routes").catch(() => null);
-  // 🔴 CAMP-443/17: КАРТКА БЕРЕ ТЕ САМЕ ФОТО, ЩО Й ГЕРОЙ СТОРІНКИ МАРШРУТУ
-  // (`/routes/[slug]`): фото власника зі слота `route-hero` → згенероване
-  // фото ЦЬОГО маршруту. Нового джерела немає. Без жодного з двох картка
-  // лишається без кадру, а не з заглушкою: порожнє не малюємо.
-  const ownerPhoto = await getPhotoSlot("route-hero");
-
   const cards: RouteCard[] = routes.map((r) => ({
     slug: r.slug,
     name: r.name,
@@ -80,7 +73,11 @@ export default async function RoutesIndex() {
     // 🔴 CAMP-240. The number and its qualifier arrive as ONE string —
     // see `straightLineLabel` for why they are never handed over apart.
     distance: straightLineLabel(r),
-    photo: ownerPhoto ?? pagePhoto("route", r.slug),
+    // 🔴 CAMP-443/17: ВЛАСНЕ ФОТО КОЖНОГО МАРШРУТУ, і більше нічого. Слот
+    // `route-hero` — один на всю сторінку маршруту; якби власник його
+    // заповнив, дванадцять карток отримали б одне фото. Без власного
+    // фото маршруту картка лишається без кадру (порожнє не малюємо).
+    photo: pagePhoto("route", r.slug),
   }));
   const stops = routes.reduce((n, r) => n + r.stages.length, 0);
 

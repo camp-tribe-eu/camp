@@ -5,6 +5,7 @@ import Checkbox from '@/components/checkbox';
 import Link from 'next/link';
 import { TRAVELLER_LABEL, type TravellerTag } from '@/lib/route-types';
 import { Block } from '@/components/layout';
+import { SIZES } from '@/lib/responsive-image';
 import { PhotoFrame, PHOTO_RATIOS, type PhotoImage } from '@/components/photo-frame';
 
 // CAMP-45 — the filterable list on /routes.
@@ -248,6 +249,7 @@ export default function RouteLibrary({ routes }: { routes: RouteCard[] }) {
                     ratio={PHOTO_RATIOS.hero}
                     slot="route-card"
                     className="mb-4"
+                    sizes={SIZES.half}
                   />
                 )}
                 <span className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-2">

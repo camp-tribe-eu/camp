@@ -19,6 +19,23 @@ import { renderAsyncComponent, renderClient } from "./render-component";
 
 const route = ROUTE_FIXTURE;
 
+// Second route: its own slug has its own generated photo in page-photos.json.
+const route2 = { ...route, id: "es-andalusia", slug: "andalusia-in-winter", name: "Andalusia" };
+
+/** One service as the API writes it, spelled out by hand. */
+const wire = (kind: string) => ({
+  kind,
+  osmRef: `n${kind.length}`,
+  name: `Named ${kind}`,
+  lat: 46.1,
+  lon: -1.1,
+  metres: 1234,
+  phone: null,
+  website: null,
+  openingHours: null,
+});
+const PRESENT = ["fuel", "charging", "water", "dump", "groceries", "food", "shelter", "rest_area", "service_area"];
+
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), {
     status: 200,
@@ -32,7 +49,7 @@ async function withApi(run: () => Promise<void>) {
       const u = String(url);
       if (u.includes("/routes/content")) {
         return json(
-          /\/routes\/content\/.+/.test(u) ? route : { routes: [route] },
+          /\/routes\/content\/.+/.test(u) ? route : { routes: [route, route2] },
         );
       }
       if (u.includes("/routes/near")) {
@@ -48,7 +65,7 @@ async function withApi(run: () => Promise<void>) {
           groups: route.stages.map((s) => ({
             lat: s.lat,
             lon: s.lon,
-            services: [],
+            services: PRESENT.map(wire),
           })),
           radiusMetres: SERVICE_RADIUS_M,
           perKind: 1,
@@ -140,12 +157,34 @@ test.describe("443/17: a route card carries its photo", () => {
     expect(html).not.toContain("photo-placeholder");
   });
 
-  test("the index page gives every route card the route's own generated photo", async () => {
+  test("each card gets ITS OWN route's photo; the owner's page-level slot is not used", async () => {
     let html = "";
+    // The owner has filled the slot: if cards read it, both would show it.
+    const real = globalThis.fetch;
     await withApi(async () => {
+      const inner = globalThis.fetch;
+      globalThis.fetch = ((u: string) =>
+        String(u).includes("/pages/photo-slot/route-hero")
+          ? Promise.resolve(json({ src: "/owner-slot.webp", alt: "o" }))
+          : inner(u)) as typeof fetch;
       html = await renderAsyncComponent(RoutesIndex, {});
+      globalThis.fetch = inner;
     });
-    expect(html).toContain(`src="/photos/route/${route.slug}.webp"`);
+    expect(globalThis.fetch).toBe(real);
+    const cardOf = (slug: string) =>
+      new RegExp(`<a [^>]*href="/routes/${slug}"[\\s\\S]*?</a>`).exec(html)![0];
+    expect(cardOf(route.slug)).toContain(`src="/photos/route/${route.slug}.webp"`);
+    expect(cardOf(route2.slug)).toContain(`src="/photos/route/${route2.slug}.webp"`);
+    expect(cardOf(route.slug)).not.toContain(route2.slug + ".webp");
+    expect(cardOf(route2.slug)).not.toContain("owner-slot");
+  });
+
+  test("a card photo is sized for a two-column grid, not for the full width", () => {
+    const html = renderClient(RouteLibrary, {
+      routes: [card({ photo: { src: "/photos/route/france-atlantic-coast.webp", alt: "", ai: true } })],
+    });
+    const img = /<img [^>]*>/.exec(html)![0];
+    expect(img).toContain('sizes="(min-width: 768px) 50vw, 100vw"');
   });
 });
 
@@ -183,7 +222,7 @@ test.describe("443/25+27: route page stages", () => {
     expect(centred(openingTag(html, 'aria-labelledby="stages-heading"'))).toBe(false);
   });
 
-  test("every service row — found or absent — has its icon, one per kind", async () => {
+  test("every service row has its own hidden icon, with the right drawing", async () => {
     let html = "";
     await withApi(async () => {
       html = await renderAsyncComponent(
@@ -192,12 +231,47 @@ test.describe("443/25+27: route page stages", () => {
         { omit: [RouteMapEmbed] },
       );
     });
-    for (const kind of SERVICE_KINDS) {
-      const icons = html.split(`data-testid="service-icon-${kind}"`).length - 1;
-      expect(icons, `${kind}: icons`).toBe(route.stages.length);
+    const paths: Record<string, string> = {};
+    for (const kind of PRESENT) {
+      const rows = [...html.matchAll(new RegExp(`<div[^>]*data-testid="service-${kind}"[\\s\\S]*?</dt>`, "g"))];
+      expect(rows.length, `${kind}: found rows`).toBe(route.stages.length);
+      const dt = rows[0][0].slice(rows[0][0].lastIndexOf("<dt"));
+      const span = new RegExp(`<span[^>]*data-testid="service-icon-${kind}"[^>]*>`).exec(dt);
+      expect(span, `${kind}: no icon in its <dt>`).not.toBeNull();
+      expect(span![0], `${kind}: icon is read aloud`).toContain('aria-hidden="true"');
+      const d = /<svg[\s\S]*?<path d="([^"]+)"/.exec(dt);
+      expect(d, `${kind}: no svg drawing`).not.toBeNull();
+      expect(/<svg[^>]*aria-hidden="true"/.test(dt), `${kind}: svg not hidden`).toBe(true);
+      paths[kind] = d![1];
     }
-    // Icon sits inside the term of its row and is an inline <svg>.
-    const row = /<dt[^>]*>(?:(?!<\/dt>)[\s\S])*service-icon-fuel(?:(?!<\/dt>)[\s\S])*<svg[\s\S]*?<\/dt>/.exec(html);
-    expect(row, "fuel icon is not inside a <dt> with an svg").not.toBeNull();
+    // Hand-written, not derived from the map: electricity's bolt.
+    expect(paths.charging).toBe("M13 2.5 5 13.5h5.5L10 21.5l8-11h-5.5z");
+    // No two kinds share a drawing (a swapped or borrowed icon is a lie).
+    const seen = Object.values(paths);
+    expect(new Set(seen).size, "two kinds share one icon").toBe(seen.length);
+    // The absent rows carry them too.
+  });
+
+  test("an absent row (we hold none) has its icon as well", async () => {
+    let html = "";
+    await withApi(async () => {
+      const inner = globalThis.fetch;
+      globalThis.fetch = ((u: string) =>
+        String(u).includes("/routes/services")
+          ? Promise.resolve(json({
+              groups: route.stages.map((s) => ({ lat: s.lat, lon: s.lon, services: [] })),
+              radiusMetres: SERVICE_RADIUS_M, perKind: 1, returned: 0, truncated: false,
+            }))
+          : inner(u)) as typeof fetch;
+      html = await renderAsyncComponent(
+        RoutePage,
+        { params: Promise.resolve({ slug: route.slug }) },
+        { omit: [RouteMapEmbed] },
+      );
+      globalThis.fetch = inner;
+    });
+    for (const kind of SERVICE_KINDS) {
+      expect(html.split(`data-testid="service-icon-${kind}"`).length - 1, kind).toBe(route.stages.length);
+    }
   });
 });
