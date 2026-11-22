@@ -38,12 +38,9 @@ import {
 export function WarningPanel({
   state,
   className = '',
-  compact = false,
 }: {
   state: WarningState;
   className?: string;
-  /** CAMP-441 (18): fold our own sentence and the redistribution rule; the credit, link and clause 5.7 disclaimer stay in view. */
-  compact?: boolean;
 }) {
   return (
     <section
@@ -147,22 +144,6 @@ export function WarningPanel({
         {DISCLAIMER}
       </p>
 
-      {compact ? (
-        <details className="mt-2 text-sm text-ink-2">
-          <summary className="cursor-pointer">Notes</summary>
-          {/* 🔴 The only sentence on this panel that is ours, and it is about
-              us rather than about the weather. */}
-          <p data-testid="warnings-ours" className="mt-2 text-sm leading-6 text-ink-2">
-            {OURS}
-          </p>
-
-          <p className="mt-2 text-xs text-ink-2">
-            Warnings are redistributed within {FRESH_FOR_MINUTES} minutes of
-            publication or not at all.
-          </p>
-        </details>
-      ) : (
-        <>
       {/* 🔴 The only sentence on this panel that is ours, and it is about
           us rather than about the weather. */}
       <p data-testid="warnings-ours" className="mt-2 text-sm leading-6 text-ink-2">
@@ -173,8 +154,6 @@ export function WarningPanel({
         Warnings are redistributed within {FRESH_FOR_MINUTES} minutes of
         publication or not at all.
       </p>
-        </>
-      )}
     </section>
   );
 }

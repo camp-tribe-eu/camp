@@ -44,7 +44,7 @@ export function DroughtLayerPanel({
   compact = false,
 }: {
   state: DroughtLayerState;
-  /** CAMP-441 (18): fold the two explanatory sentences; the legend and credit stay in view. */
+  /** CAMP-441 (18): fold only the smoothing note; cadence, legend and credit stay in view. */
   compact?: boolean;
   /**
    * 🔴 CAMP-530. The picture is painted in a worker, so there is a moment when
@@ -107,15 +107,7 @@ export function DroughtLayerPanel({
               {formatDay(state.meta.dekad) ?? state.meta.dekad}
             </time>
           </p>
-          {compact ? (
-            <details className="mt-1">
-              <summary className="cursor-pointer">Notes</summary>
-              <p className="mt-1">{state.meta.cadenceNote}</p>
-              {smoothing('mt-1')}
-            </details>
-          ) : (
-            <p className="mt-1">{state.meta.cadenceNote}</p>
-          )}
+          <p className="mt-1">{state.meta.cadenceNote}</p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1" data-testid="drought-legend">
             {droughtLegend(state.meta).map((row) => (
               <li key={row.swatch} className="inline-flex items-center gap-1.5">
@@ -153,7 +145,14 @@ export function DroughtLayerPanel({
               read from the Copernicus data under its own point, never from
               the picture. Said where the key is, because a reader looking at
               a rounded edge would otherwise take it for the source's own. */}
-          {!compact && smoothing('mt-2')}
+          {compact ? (
+            <details className="mt-2">
+              <summary className="cursor-pointer">Notes</summary>
+              {smoothing('mt-1')}
+            </details>
+          ) : (
+            smoothing('mt-2')
+          )}
           <DroughtCredit meta={state.meta} />
         </>
       )}

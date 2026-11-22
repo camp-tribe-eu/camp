@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { everythingSaid, visibleText } from './rendered-text';
+import { everythingSaid, visibleTextFolded as visibleText } from './rendered-text';
 
 // CAMP-162 — the vocabulary `cems-panels.spec.ts` and every
 // `cems-panels/*.panel.ts` file share. What is in HERE is the licence;

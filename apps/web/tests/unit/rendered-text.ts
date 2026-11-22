@@ -141,9 +141,20 @@ interface Reading {
 const SPOKEN_ATTRIBUTES =
   /(?:^|\s)(?:aria-label|aria-description|aria-roledescription|title|alt)="([^"]*)"/g;
 
-function read(html: string, dropHidden: boolean, glueInline: boolean): Reading {
-  const open: { name: string; hidden: boolean }[] = [];
+function read(
+  html: string,
+  dropHidden: boolean,
+  glueInline: boolean,
+  foldClosed = false,
+): Reading {
+  const open: { name: string; hidden: boolean; folded?: boolean; label?: boolean }[] = [];
   let hiddenDepth = 0;
+  // 🔴 CAMP-441. A closed <details> shows only its <summary> until the
+  // reader opens it, so what is inside it is NOT visible. `foldedDepth`
+  // counts closed <details> we are inside; `labelDepth` counts the
+  // <summary> of one of them, whose text is shown.
+  let foldedDepth = 0;
+  let labelDepth = 0;
   const text: string[] = [];
   const attributes: string[] = [];
 
@@ -152,7 +163,8 @@ function read(html: string, dropHidden: boolean, glueInline: boolean): Reading {
     if (whole.startsWith('<!--')) continue;
 
     if (rawName === undefined) {
-      if (!(dropHidden && hiddenDepth > 0)) text.push(decodeEntities(whole));
+      if (!(dropHidden && (hiddenDepth > 0 || (foldedDepth > 0 && labelDepth === 0))))
+        text.push(decodeEntities(whole));
       continue;
     }
 
@@ -163,22 +175,32 @@ function read(html: string, dropHidden: boolean, glueInline: boolean): Reading {
       let i = open.length - 1;
       while (i >= 0 && open[i].name !== name) i--;
       if (i >= 0) {
-        while (open.length > i) if (open.pop()!.hidden) hiddenDepth--;
+        while (open.length > i) {
+          const e = open.pop()!;
+          if (e.hidden) hiddenDepth--;
+          if (e.folded) foldedDepth--;
+          if (e.label) labelDepth--;
+        }
       }
       text.push(glueInline && INLINE.has(name) ? '' : ' ');
       continue;
     }
 
     const hidden = isHidden(name, attrs);
-    const suppressed = dropHidden && (hiddenDepth > 0 || hidden);
+    const folded = foldClosed && name === 'details' && !/(?:^|\s)open(?:=|\s|\/|$)/.test(attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
+    const label = name === 'summary' && foldedDepth > 0 && labelDepth === 0;
+    const suppressed =
+      dropHidden && (hiddenDepth > 0 || hidden || (foldedDepth > 0 && !label));
     if (!suppressed) {
       for (const a of attrs.matchAll(SPOKEN_ATTRIBUTES)) attributes.push(decodeEntities(a[1]));
     }
     text.push(glueInline && INLINE.has(name) ? '' : ' ');
     const selfClosing = VOID.has(name) || /\/\s*$/.test(attrs);
     if (!selfClosing) {
-      open.push({ name, hidden });
+      open.push({ name, hidden, folded, label });
       if (hidden) hiddenDepth++;
+      if (folded) foldedDepth++;
+      if (label) labelDepth++;
     }
   }
   return { text: text.join('').replace(/\s+/g, ' ').trim(), attributes };
@@ -193,6 +215,15 @@ function read(html: string, dropHidden: boolean, glueInline: boolean): Reading {
  * visibly have.
  */
 export const visibleText = (html: string): string => read(html, true, true).text;
+
+/**
+ * 🔴 CAMP-441. `visibleText`, but what sits inside a CLOSED <details> is not
+ * counted: the reader sees only its <summary> until they open it. The
+ * licence checks use this one — a credit folded away is not a credit shown.
+ * A separate export because other specs read accordions (FAQ, forms) whose
+ * content they legitimately want to find in the delivered HTML.
+ */
+export const visibleTextFolded = (html: string): string => read(html, true, true, true).text;
 
 /**
  * Everything a reader OR a screen reader is told, as separate strings:

@@ -2795,7 +2795,7 @@ export default function CampsiteMap() {
           the component for why, and why it is a component: the words
           beside Copernicus data are a licence matter, and a check can
           only read them if the panel can be rendered on its own. */}
-      <WildfirePanel state={fireState} on={firesOn} inView={firesHere} compact />
+      <WildfirePanel state={fireState} on={firesOn} inView={firesHere} />
       {/* CAMP-200, CAMP-162. The drought layer's own note: the period, the
           key to the colours and the credit beside the data. Mounted only
           while the layer is on — see the component for why. */}
@@ -2833,7 +2833,7 @@ export default function CampsiteMap() {
                     : `${hazardCount} campsites in view are covered by a warning in force.`}
               </p>
             )}
-            <WarningPanel state={state} compact />
+            <WarningPanel state={state} />
           </>
         );
       })()}
