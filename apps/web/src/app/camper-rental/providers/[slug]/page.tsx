@@ -13,6 +13,9 @@ import {
   type ProviderPage,
 } from "@/lib/rental-providers";
 import Day from "@/components/day";
+import TestViewNotice from "@/components/test-view-notice";
+import { CamperTypeIcon } from "@/components/camper-type-icon";
+import { modelPath } from "@/lib/rental-models";
 import { LayeredBanner } from "@/components/layered-banner";
 import { Block } from "@/components/layout";
 import { bannerBackground } from "@/lib/photo-slot";
@@ -147,6 +150,7 @@ export default async function ProviderPageView({
           ← all companies
         </Link>
       </nav>
+      <TestViewNotice />
 
       {/* 🔴 БАНЕР НЕСЕ `h1` (CAMP-445/1) — той самий компонент і та сама
           композиція, що на хабі оренди й на сторінці країни; заголовок
@@ -281,10 +285,22 @@ export default async function ProviderPageView({
               >
                 {p.vehicles.map((v) => (
                   <li key={v.slug} className={ROW}>
-                    <span className={ROW_ICON}>{VEHICLE_ICON}</span>
+                    <span className={ROW_ICON}>
+                      {v.camper_type_slug ? (
+                        <CamperTypeIcon slug={v.camper_type_slug} className="h-7 w-7" />
+                      ) : (
+                        VEHICLE_ICON
+                      )}
+                    </span>
                     <span>
                       <span className="block text-base font-semibold text-heading">
-                        {v.name}
+                        <Link
+                          className="underline"
+                          href={modelPath(p.slug, v.slug)}
+                          data-testid="model-link"
+                        >
+                          {v.name}
+                        </Link>
                       </span>
                       {/* 🔴 CAMP-371: ТИП СТОЇТЬ ПОРУЧ ІЗ ТИМ, ЩО СКАЗАВ
                         САМ ПРОКАТНИК, І ЗІ СВОЄЮ ДАТОЮ.

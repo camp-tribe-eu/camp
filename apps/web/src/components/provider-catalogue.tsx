@@ -6,6 +6,9 @@ import { SELECT_CHEVRON_ROOM, SelectChevron } from "./select-chevron";
 import { CamperTypeIcon } from "@/components/camper-type-icon";
 import { Flag } from "./flag";
 import MediaCards from "./media-card";
+import RentalResults from "./rental-results";
+import { checkRange, rangeFromQuery, type DateRange } from "@/lib/rental-dates";
+import type { CamperModel } from "@/lib/rental-models";
 import { countryName } from "@/lib/api";
 import { isUnpublishedCountry } from "@/lib/unpublished-countries";
 import {
@@ -49,7 +52,10 @@ export default function ProviderCatalogue({
   all,
   types,
   initial = NO_FILTERS,
+  models = [],
 }: {
+  /** CAMP-444: fleet rows for the results list; empty hides it. */
+  models?: CamperModel[];
   all: Provider[];
   /** 🔴 CAMP-371. Таксономія з бази (`/rental/camper-types`), не константа. */
   types: CamperType[];
@@ -62,6 +68,7 @@ export default function ProviderCatalogue({
 }) {
   const [filters, setFilters] = useState<CatalogueFilters>(initial);
   const [sort, setSort] = useState<SortKey>("name");
+  const [dates, setDates] = useState<DateRange>(checkRange(null, null));
 
   // 🔴 ПОЧАТКОВИЙ ФІЛЬТР ІЗ АДРЕСИ — ПІСЛЯ МОНТУВАННЯ, А НЕ В useState.
   //
@@ -77,6 +84,7 @@ export default function ProviderCatalogue({
   // які справді трапляються. Чуже значення з адреси просто ігнорується,
   // а не звужує список до порожнього без пояснення.
   useEffect(() => {
+    setDates(rangeFromQuery(window.location.search));
     const next = filtersFromQuery(window.location.search, all, types);
     if (next.country || next.services.length || next.camperType)
       setFilters(next);
@@ -367,6 +375,15 @@ export default function ProviderCatalogue({
                 }))}
               />
             </div>
+          )}
+          {models.length > 0 && (
+            <RentalResults
+              shown={shown}
+              models={models}
+              filters={filters}
+              types={types}
+              dates={dates}
+            />
           )}
         </div>
       </div>

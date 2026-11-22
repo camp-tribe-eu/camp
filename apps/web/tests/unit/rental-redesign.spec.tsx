@@ -173,8 +173,12 @@ test.describe("віджет вибору компанії", () => {
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*>Show rental companies<\/button>/);
   });
 
-  test("🔴 не обіцяє пошуку дат: поля дати немає", () => {
-    expect(html).not.toMatch(/type="date"|name="(from|to|start|end|dates?)"/);
+  // CAMP-444 (рішення власника 22.11.2026, тестовий вигляд): дати Є, але
+  // чесно підписані — вони не шукають, а лише валідуються й лягають в адресу.
+  test("🔴 дати є, і підписані як «не шукаємо»", () => {
+    expect(html).toMatch(/<input[^>]*type="date"[^>]*name="from"/);
+    expect(html).toMatch(/<input[^>]*type="date"[^>]*name="to"/);
+    expect(html).toContain("kept for later, not searched yet");
   });
 
   test("🔴 селект країн — назви, без Кіпру; типи — лише названі компаніями", () => {

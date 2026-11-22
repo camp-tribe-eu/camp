@@ -1,14 +1,15 @@
 import { buttonClasses } from "./button";
 import { CamperTypeIcon } from "@/components/camper-type-icon";
 import { SelectChevron } from "./select-chevron";
+import RentalDates from "./rental-dates";
 import type { CamperType } from "@/lib/rental-providers";
 
 // CAMP-461 — віджет вибору на першому екрані оренди.
 //
-// 🔴 ВІН НЕ ОБІЦЯЄ ПОШУКУ, ЯКОГО НЕМАЄ. Доступності й цін у нас немає, тож
-// полів «дати» тут нема навмисно: поле, яке нічого не фільтрує, — це
-// обіцянка, що її читач перевірить першим же кліком. Обидва поля ведуть на
-// те, що справді працює: каталог компаній, звужений за країною видачі й
+// 🔴 ВІН НЕ ОБІЦЯЄ ПОШУКУ, ЯКОГО НЕМАЄ. Доступності й цін у нас немає.
+// CAMP-444 (22.11.2026, тестовий вигляд): поля «дати» ЄСТЬ, але підписані
+// «kept for later, not searched yet» — вони лише валідуються й лягають в
+// адресу. Обидва головні поля ведуть на те, що справді працює: каталог компаній, звужений за країною видачі й
 // за типом машини (`filtersFromQuery` у `lib/rental-providers.ts`).
 //
 // 🔴 ЗВИЧАЙНА ФОРМА `GET`, БЕЗ JAVASCRIPT. Каталог читає адресу сам, тож
@@ -166,6 +167,9 @@ export default function RentalPicker({
         </span>
       </label>
 
+      {/* CAMP-444 (444/13): dates are validated and kept in the URL; they
+          filter nothing, because we hold no availability. */}
+      <RentalDates />
 
       <button
         type="submit"
