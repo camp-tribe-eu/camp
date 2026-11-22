@@ -55,6 +55,16 @@ VALUES
    NULL, '+31 20 000 0000', 9, 210, 2007,
    'https://dunesvans.example/over-ons', '2026-11-03', 'published');
 
+-- 🔴 CAMP-534: згода на показ. Публічна збірка CI ховає компанії без
+-- `consent_at`, а без цього рядка вона не мала б жодної сторінки компанії
+-- — той самий сліпий кут «нуль сторінок», що описаний вище. Тому трьом
+-- компаніям дата проставлена, а `lagocampers` лишається БЕЗ згоди навмисно:
+-- публічна збірка мусить її сховати, і сторож
+-- `scripts/ci/check-provider-consent.mjs` має що ловити.
+UPDATE rental_providers
+   SET consent_at = DATE '2026-11-20', consent_ref = 'ci-fixture'
+ WHERE slug IN ('alpenwohnmobil', 'norracamper', 'dunesvans');
+
 INSERT INTO rental_provider_translations (provider_id, language_code, intro, what_to_know) VALUES
   ('aaaaaaa1-0000-4000-8000-000000000001', 'en',
    'An Austrian company handing over motorhomes at six depots across the Alps and southern Germany.',

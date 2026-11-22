@@ -247,6 +247,16 @@ jobs:
       - name: Coats of arms are all Public domain or CC0 and all recorded
         run: node scripts/images/check-coats.mjs
 
+      # 🔴 CAMP-534. Rental companies without consent must not appear in a
+      # PUBLIC build. We are closed, so CI only proves the guard still goes
+      # red on a leak; the release step runs
+      # `check-provider-consent.mjs --expect public` (docs/rental-provider-consent.md).
+      - name: Provider-consent guard still catches a leaked company
+        run: |
+          set -o pipefail
+          node scripts/ci/check-provider-consent.mjs --self-test | tee /dev/stderr \
+            | grep -c 'check-provider-consent self-test:' >/dev/null
+
       # CAMP-478. Text for readers belongs in the CMS, where the owner can
       # edit it. The count of words still sitting in code may only go
       # down; a new paragraph typed into a page turns this red and names
