@@ -375,6 +375,11 @@ test.describe('the FAQ asks only what the data answers', () => {
     expect(b.find((f) => f.key === 'count')!.answer).toContain('hold 7 sites in Kranj');
     expect(b.find((f) => f.key === 'price')!.answer).toContain('5 of the 7 sites');
     expect(b.find((f) => f.key === 'price')!.answer).toContain('€4 a night');
+    // Every site priced: nothing is "the rest".
+    const all = regionFaq({ ...KRANJ, spots: 10, freeWild: 0, price: { known: 10, minEur: '4.00' } });
+    const allAns = all.find((f) => f.key === 'price')!.answer;
+    expect(allAns).toContain('10 of the 10 sites');
+    expect(allAns).not.toContain('For the rest');
     // Below the fill gate (Bovec: 3 of 100) no price question.
     expect(regionFaq(BOVEC).find((f) => f.key === 'price')).toBeUndefined();
   });

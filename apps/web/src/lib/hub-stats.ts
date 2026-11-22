@@ -329,8 +329,8 @@ export function regionFaq(r: HubRegionStats): HubFaqItem[] {
       key: 'price',
       question: `How much does a night cost at campsites in ${r.region}?`,
       answer:
-        `A dated overnight rate is recorded for ${n(r.price.known)} of the ${sites}; the lowest is ${formatEur(r.price.minEur)} a night. ` +
-        `For the rest we do not know the price.` +
+        `A dated overnight rate is recorded for ${n(r.price.known)} of the ${sites}; the lowest is ${formatEur(r.price.minEur)} a night.` +
+        (r.price.known < r.spots ? ` For the rest we do not know the price.` : '') +
         tail,
     });
   }

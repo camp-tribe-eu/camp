@@ -157,3 +157,20 @@ test('🔴 кожна зручність у відданому HTML має оп�
   expect(new Set(rows.map((r) => r[2].match(/ct-amen__desc">([^<]+)</)?.[1])).size).toBe(AMENITY_KEYS.length);
   expect(visibleText(html)).toMatch(/Yes\s*·\s*Imported/);
 });
+
+// CAMP-441 review: a description names the facility, it never asserts it
+// for this site. The same row is rendered in all three states: the line is
+// identical in each, and carries no verb that would contradict "No".
+test('🔴 опис нейтральний: однаковий для yes/no/unknown і без тверджень про цей кемпінг', () => {
+  for (const state of ['yes', 'no', 'unknown'] as const) {
+    const html = render(all(state));
+    const rows = [...html.matchAll(/data-amenity="([^"]+)"[\s\S]*?ct-amen__desc">([^<]+)</g)];
+    expect(rows.length).toBe(AMENITY_KEYS.length);
+    for (const [, key, desc] of rows) {
+      expect(desc, `${key}/${state}`).toBe(AMENITY_DESCRIPTION[key as AmenityKey]);
+      expect(desc, `${key}/${state}: опис стверджує наявність`).not.toMatch(
+        /\b(is|are|has|have|available|allowed|provided)\b/i,
+      );
+    }
+  }
+});

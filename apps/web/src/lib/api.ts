@@ -224,20 +224,23 @@ export const AMENITY_LABEL: Record<AmenityKey, string> = {
  * CAMP-441 (65): one plain line per facility type, for the Facilities list
  * of the campsite page. The one place this text lives; `Record<AmenityKey,…>`
  * means a new amenity does not compile until it has a line. Each line says
- * what the facility IS, never that this campsite has it — that is the
- * Yes / No / Not recorded beside it.
+ * what the facility IS, neutrally, never that this campsite has it — that is
+ * the Yes / No / Not recorded beside it, and "No · Dogs are allowed" must not
+ * happen. Each line claims no more than EVERY OSM tag mapped to the key
+ * guarantees (apps/api/src/osm/tag-mapping.ts): `dryer=yes` alone sets
+ * laundry, `socket=*` alone sets electricity.
  */
 export const AMENITY_DESCRIPTION: Record<AmenityKey, string> = {
-  electricity: 'Mains hook-up for caravans, motorhomes or tents.',
-  water: 'Drinking water tap on site.',
-  shower: 'Shower facilities for guests.',
-  toilets: 'Toilet block or toilets on site.',
-  greyWater: 'A place to empty waste water from a caravan or motorhome.',
-  laundry: 'Washing machines or a laundry room.',
-  dogFriendly: 'Dogs are allowed on the site.',
-  wifi: 'Wi-Fi available on site.',
-  wheelchair: 'Accessible to wheelchair users, fully or in part.',
-  wheelchairFull: 'Fully step-free for wheelchair users.',
+  electricity: 'Electric power on the site.',
+  water: 'Water point on the site.',
+  shower: 'Shower facilities.',
+  toilets: 'Toilet facilities.',
+  greyWater: 'Disposal point for chemical-toilet cassettes and waste water.',
+  laundry: 'Laundry facilities.',
+  dogFriendly: 'Dogs staying on the site.',
+  wifi: 'Wi-Fi internet access.',
+  wheelchair: 'Access for wheelchair users, fully or in part.',
+  wheelchairFull: 'Fully step-free access for wheelchair users.',
 };
 
 /** Short labels — the chips on listing cards, where space is the constraint. */
