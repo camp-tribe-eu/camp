@@ -317,7 +317,7 @@ test.describe('the legal pages', () => {
     const footer = page.locator('footer');
     for (const p of LEGAL_PAGES) {
       await expect(
-        footer.getByRole('link', { name: p.title }),
+        footer.getByRole('link', { name: p.title, exact: true }),
         `${p.title} is missing from the footer`,
       ).toBeVisible();
     }
