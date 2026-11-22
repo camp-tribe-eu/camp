@@ -134,16 +134,17 @@ function Card({ href, flag, kicker, title, lines, cta, testId }: CardProps) {
  */
 export function factsLine(doc: { type?: SpotType; has?: readonly AmenityKey[] }): string | null {
   const parts: string[] = [];
-  if (doc.type) parts.push(SPOT_TYPE_LABEL_SHORT[doc.type]);
+  if (doc.type && TYPE_PHRASE[doc.type]) parts.push(SPOT_TYPE_LABEL_SHORT[doc.type]);
   const has = doc.has ?? [];
   parts.push(...has.slice(0, 4).map((k) => AMENITY_LABEL_SHORT[k]));
   if (has.length > 4) parts.push(`+${has.length - 4} more`);
   return parts.length ? parts.join(' · ') : null;
 }
 
-const TYPE_PHRASE: Record<SpotType, string> = {
-  free: 'Free campsite',
-  paid: 'Paid campsite',
+// 🔴 free/paid НЕ ДРУКУЄМО: без тегу `fee` тип `paid` стоїть із
+// `confident:false` (tag-mapping.ts), а прапорця в індексі немає, тож
+// «Paid» на картці міг бути вигадкою. Лишаються типи, які не залежать від плати.
+const TYPE_PHRASE: Partial<Record<SpotType, string>> = {
   camper_stop: 'Camper stop',
   rv_park: 'RV park',
   wild: 'Wild camping spot',
@@ -162,7 +163,7 @@ export function describeCampsite(doc: {
   has?: readonly AmenityKey[];
 }): string {
   const place = [regionTitle(doc.region), countryName(doc.country)].filter(Boolean).join(', ');
-  const head = `${doc.type ? TYPE_PHRASE[doc.type] : 'Campsite'}${place ? ` in ${place}` : ''}`;
+  const head = `${(doc.type && TYPE_PHRASE[doc.type]) || 'Campsite'}${place ? ` in ${place}` : ''}`;
   const n = doc.has?.length ?? 0;
   return n > 0 ? `${head} · ${n} recorded ${n === 1 ? 'amenity' : 'amenities'}` : head;
 }

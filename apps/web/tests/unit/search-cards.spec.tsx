@@ -125,11 +125,19 @@ test('a country without a flag file draws its letters, not a broken image', () =
 test('🔴 a campsite card prints a description built from its own data, and drops parts it lacks', () => {
   const full: SearchDoc = {
     ...doc('Camp Mlin', 'hr', 'istria'),
-    type: 'paid',
+    type: 'camper_stop',
     has: ['electricity', 'water', 'shower'],
   };
   const text = visibleText(renderComponent(CampsiteCards, { hits: [hit(full)] }));
-  expect(text).toContain('Paid campsite in Istria, Croatia · 3 recorded amenities');
+  expect(text).toContain('Camper stop in Istria, Croatia · 3 recorded amenities');
+
+  // 🔴 «paid»/«free» come from a guess when the OSM record has no fee tag
+  // (confident:false, not carried into the index) — never printed.
+  for (const type of ['paid', 'free'] as const) {
+    const t = visibleText(renderComponent(CampsiteCards, { hits: [hit({ ...full, type, has: [] })] }));
+    expect(t).toContain('Campsite in Istria, Croatia');
+    expect(t).not.toMatch(/Paid|Free/);
+  }
 
   // No type, no amenities recorded: no invented «facilities», no «paid».
   const bare = visibleText(renderComponent(CampsiteCards, { hits: [hit(doc('Camp Bare', 'hr', 'istria'))] }));

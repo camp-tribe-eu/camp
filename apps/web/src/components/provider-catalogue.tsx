@@ -51,6 +51,7 @@ export default function ProviderCatalogue({
   all,
   types,
   initial = NO_FILTERS,
+  initialSort = "name",
 }: {
   all: Provider[];
   /** 🔴 CAMP-371. Таксономія з бази (`/rental/camper-types`), не константа. */
@@ -61,9 +62,11 @@ export default function ProviderCatalogue({
    * обраним типом — число схованих машин, а не константу чи клас.
    */
   initial?: CatalogueFilters;
+  /** Як `initial`: сортування першого кадру, для юніта. */
+  initialSort?: SortKey;
 }) {
   const [filters, setFilters] = useState<CatalogueFilters>(initial);
-  const [sort, setSort] = useState<SortKey>("name");
+  const [sort, setSort] = useState<SortKey>(initialSort);
 
   // 🔴 ПОЧАТКОВИЙ ФІЛЬТР ІЗ АДРЕСИ — ПІСЛЯ МОНТУВАННЯ, А НЕ В useState.
   //
@@ -107,8 +110,6 @@ export default function ProviderCatalogue({
     () => (unfiltered && sort === "name" ? featuredByDepots(all) : []),
     [all, unfiltered, sort],
   );
-  const featuredSlugs = new Set(featured.map((p) => p.slug));
-  const rest = shown.filter((p) => !featuredSlugs.has(p.slug));
   const hidden = useMemo(
     () => hiddenByUnknownType(all, filters),
     [all, filters],
@@ -213,7 +214,7 @@ export default function ProviderCatalogue({
                 <label
                   key={k}
                   data-testid={`sort-${k}`}
-                  className="inline-flex cursor-pointer items-center gap-2 text-base has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                  className="flex cursor-pointer items-center gap-2 rounded border border-line-2 px-3 py-2 text-base has-[:checked]:border-heading has-[:checked]:bg-surface-2 has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
                 >
                   <input
                     type="radio"
@@ -224,7 +225,6 @@ export default function ProviderCatalogue({
                   />
                   <SortIcon sort={k} />
                   <span>{SORT_LABEL[k]}</span>
-                  {sort === k && <span className="sr-only">(selected)</span>}
                 </label>
               ))}
             </div>
@@ -295,8 +295,8 @@ export default function ProviderCatalogue({
                 Most depots
               </h2>
               <p className="mt-1 text-sm text-ink-2">
-                The {featured.length} companies that state the most depots —
-                ranked by that figure alone, not by payment.
+                Companies stating the most depots, ranked by that figure
+                alone, not by payment.
               </p>
               <div className="mt-3">
                 <MediaCards
@@ -327,13 +327,10 @@ export default function ProviderCatalogue({
             </p>
           ) : (
             <div className="mt-4">
-              {featured.length > 0 && rest.length > 0 && (
-                <h2 className="mb-3 text-xl text-heading">All other companies</h2>
-              )}
               <MediaCards
                 columns={1}
                 titleAs="h2"
-                items={rest.map((p) => ({
+                items={shown.map((p) => ({
                   key: p.slug,
                   testId: "provider-row",
                   media: <Flag code={p.homeCountry} />,
