@@ -196,6 +196,8 @@ async function renderSearch(): Promise<string> {
         });
       }
       if (url.endsWith("/spots/countries")) return json(API_COUNTRIES);
+      // CAMP-441: the banner reads the CMS row `search`; none in this world.
+      if (url.endsWith("/pages/search")) return new Response("nf", { status: 404 });
       // CAMP-364: llms.txt і карта сайту питають дописи. Порожній
       // перелік — це «блог порожній», і саме так тут і є.
       if (url.includes("/posts")) return json({ posts: [] });

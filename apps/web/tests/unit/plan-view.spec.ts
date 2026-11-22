@@ -27,7 +27,7 @@ import {
 import { readPlan } from "@/lib/plan-source";
 import { STRAIGHT_LINE_LABEL } from "@/lib/routes";
 import { STATIC_HUBS } from "@/lib/sitemap";
-import { renderComponent } from "./render-component";
+import { renderAsyncComponent, renderComponent } from "./render-component";
 import { visibleText } from "./rendered-text";
 
 // CAMP-205 — /plan, прочитана на ВИДАНОМУ HTML.
@@ -798,11 +798,22 @@ test.describe("панель відповіді", () => {
 
 // ── Сторінка ──────────────────────────────────────────────────────────
 
-test.describe("сторінка /plan", () => {
-  const page = () => renderComponent(PlanPage, {});
+test.describe("сторінка /plan", async () => {
+  // CAMP-441: the page is async now (its banner reads the CMS row `plan`).
+  // No row in this world: the page keeps its own title.
+  const page = async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (() =>
+      Promise.resolve(new Response("nf", { status: 404 }))) as typeof fetch;
+    try {
+      return await renderAsyncComponent(PlanPage, undefined as never);
+    } finally {
+      globalThis.fetch = real;
+    }
+  };
 
-  test("🔴 каже прямо, що планувальник робить, — у виданому HTML і ПЕРЕД формою", () => {
-    const said = visibleText(page());
+  test("🔴 каже прямо, що планувальник робить, — у виданому HTML і ПЕРЕД формою", async () => {
+    const said = visibleText(await page());
     const verdict = said.indexOf("This planner cuts a straight line into days.");
     const formStart = said.indexOf("Your trip");
     expect(
@@ -812,8 +823,8 @@ test.describe("сторінка /plan", () => {
     expect(formStart).toBeGreaterThan(verdict);
   });
 
-  test("🔴 каже, чого він НЕ знає: доріг, розміру транспорту, дат відкриття — і чому приймає координати", () => {
-    const said = visibleText(page());
+  test("🔴 каже, чого він НЕ знає: доріг, розміру транспорту, дат відкриття — і чому приймає координати", async () => {
+    const said = visibleText(await page());
     expect(said).toContain("What it does not know:");
     expect(said).toContain("the roads, so every distance is a straight line and there are no driving times");
     expect(said).toContain("the size of your vehicle, so the height");
@@ -824,8 +835,8 @@ test.describe("сторінка /plan", () => {
     expect(said).not.toContain("nothing looks names up yet");
   });
 
-  test("🔴 застереження («лише для інформації, не навігація, на власний ризик») — у виданому HTML, ПЕРЕД формою, і з посиланням на правову сторінку", () => {
-    const html = page();
+  test("🔴 застереження («лише для інформації, не навігація, на власний ризик») — у виданому HTML, ПЕРЕД формою, і з посиланням на правову сторінку", async () => {
+    const html = await page();
     const node = /<p\b[^>]*data-testid="plan-disclaimer"[^>]*>([\s\S]*?)<\/p>/.exec(html);
     expect(node, "вузла застереження немає в виданому HTML").not.toBeNull();
     const said = visibleText(node![1]);
@@ -841,18 +852,18 @@ test.describe("сторінка /plan", () => {
     expect(all.indexOf("For your information only.")).toBeLessThan(all.indexOf("Your trip"));
   });
 
-  test("🔴 і не каже старого: що не рахує й що «зʼявиться, коли запрацює»", () => {
-    const said = visibleText(page());
+  test("🔴 і не каже старого: що не рахує й що «зʼявиться, коли запрацює»", async () => {
+    const said = visibleText(await page());
     expect(said).not.toMatch(/does not calculate|not calculate routes|when it works|route drawn on a map/i);
   });
 
-  test("🔴 дії на сторінці — лише ті, що названі: форма, проміжні точки, збереження; акаунта й конверсійних дій немає", () => {
+  test("🔴 дії на сторінці — лише ті, що названі: форма, проміжні точки, збереження; акаунта й конверсійних дій немає", async () => {
     // Картка просить мапу й зупинки. «Зберегти в кабінет» і «поділитись»
     // — окремі дії, яким потрібен кабінет, якого немає. Перевіряється
     // властивість («які дії є»), а не список слів, які сторінка могла б
     // сказати: будь-яка нова кнопка чи посилання червонить цей тест,
     // хоч би яким словом її підписано.
-    const html = page();
+    const html = await page();
     const buttons = controls(html)
       .filter((c) => c.tag === "button")
       .map((c) => ({ type: c.attrs.type, id: c.attrs["data-testid"] ?? null }));
@@ -870,11 +881,19 @@ test.describe("сторінка /plan", () => {
     const hrefs = [...html.matchAll(/<a\b([^>]*)>/g)]
       .map((m) => attrsOf(m[1]).href)
       .sort();
-    expect(hrefs).toEqual(["/legal/disclaimer", "/map", "/routes", "/tools/camper-trip-cost"]);
+    // CAMP-441: plus the two next-step cards at the bottom (/guides, /routes).
+    expect(hrefs).toEqual([
+      "/guides",
+      "/legal/disclaimer",
+      "/map",
+      "/routes",
+      "/routes",
+      "/tools/camper-trip-cost",
+    ]);
   });
 
-  test("«на сайті ще» веде в три справжні місця, а не в порожнечу", () => {
-    const html = page();
+  test("«на сайті ще» веде в три справжні місця, а не в порожнечу", async () => {
+    const html = await page();
     const app = path.join(__dirname, "..", "..", "src", "app");
     for (const href of ["/routes", "/map", "/tools/camper-trip-cost"]) {
       expect(html, href).toContain(`href="${href}"`);
@@ -885,13 +904,13 @@ test.describe("сторінка /plan", () => {
     }
   });
 
-  test("є хлібні крихти, що ведуть на себе", () => {
-    const html = page();
+  test("є хлібні крихти, що ведуть на себе", async () => {
+    const html = await page();
     expect(html).toContain("BreadcrumbList");
     expect(html).toContain("/plan");
   });
 
-  test("🔴 рішення про індексацію: noindex, follow — і сторінки немає в карті сайту", () => {
+  test("🔴 рішення про індексацію: noindex, follow — і сторінки немає в карті сайту", async () => {
     // `/search` — той самий прецедент. Планувальник уже рахує, але доріг у
     // нього немає (маршрутизатора немає), і сторінка не для пошуку, доки
     // немає. Коли дороги з'являться, цей тест червоніє навмисно: три речі
@@ -901,7 +920,7 @@ test.describe("сторінка /plan", () => {
     expect(paths).not.toContain("/plan");
   });
 
-  test("метадані: заголовок, опис, що не обіцяє доріг, канонічна адреса", () => {
+  test("метадані: заголовок, опис, що не обіцяє доріг, канонічна адреса", async () => {
     expect(metadata.title).toBe("Trip planner");
     const description = String(metadata.description);
     expect(description).toContain("Distances are straight lines, not roads.");

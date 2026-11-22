@@ -4,6 +4,10 @@ import PlanForm from '@/components/plan-form';
 import { alternatesFor } from '@/lib/i18n';
 import { breadcrumbList, jsonLdProps } from '@/lib/jsonld';
 import { Block } from '@/components/layout';
+import { LayeredBanner } from '@/components/layered-banner';
+import { MoreForTheTrip } from '@/components/more-for-the-trip';
+import { pageContent, tickerOf } from '@/lib/page-content';
+import { ROUTES_AND_GUIDES } from '@/lib/next-steps';
 
 // CAMP-205 — /plan: форма планувальника маршруту.
 // CAMP-391 — і планувальник за нею: `POST /plan` (apps/api/src/plan/).
@@ -42,7 +46,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function PlanPage() {
+export default async function PlanPage() {
+  // CAMP-441: the banner's words come from the CMS row `plan`. A missing row
+  // keeps the page up with its own title; the ticker then falls back to it.
+  const page = await pageContent('plan');
+  const title = page?.title ?? 'Trip planner';
   const crumbs = [
     { name: 'CampTribe', path: '/' },
     { name: 'Trip planner', path: '/plan' },
@@ -52,9 +60,15 @@ export default function PlanPage() {
     <main className="mx-auto max-w-wrap px-4 py-10 xl:px-6">
       <script {...jsonLdProps(breadcrumbList(crumbs))} />
 
-      <h1 className="text-3xl leading-tight md:text-[42px]">
-        Trip planner
-      </h1>
+      <LayeredBanner
+        headingLevel={1}
+        background={{ src: '/banners/routes.webp' }}
+        tickerText={tickerOf({ bannerTicker: page?.bannerTicker, title })}
+        heading={title}
+        description={page?.metaDescription ?? undefined}
+        minHeight="min(48svh, 380px)"
+        textSize={{ desktop: '140px', mobile: '48px' }}
+      />
 
       {/* 🔴 Перед формою, а не під нею, і в виданому HTML, а не після
           гідратації: це перше, що має дізнатись і читач, і краулер, і
@@ -126,6 +140,7 @@ export default function PlanPage() {
           </li>
         </Block>
       </section>
+      <MoreForTheTrip testId="plan-more" features={ROUTES_AND_GUIDES} />
     </main>
   );
 }

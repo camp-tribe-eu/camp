@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ROUTE_FIXTURE } from "../fixtures/route";
 
-import { renderComponent } from "./render-component";
+import { renderAsyncComponent, renderComponent } from "./render-component";
 import { visibleText } from "./rendered-text";
 
 import { generateMetadata } from "@/app/routes/page";
@@ -265,10 +265,10 @@ test.describe("поверхні справді кличуть помічники
         ...failing,
         "/spots/countries": { body: [] },
         "/pages/home": { body: HOME_PAGE },
+        "/pages/search": { status: 404, body: {} },
       },
       async () => {
-        const tree = await (SearchPage as unknown as () => Promise<unknown>)();
-        const html = renderComponent(() => tree, {});
+        const html = await renderAsyncComponent(SearchPage, undefined as never);
         const text = visibleText(html);
         expect(text, `/search: «${text.slice(0, 140)}»`).not.toMatch(
           /\d+ campsites/,
@@ -289,6 +289,7 @@ test.describe("поверхні справді кличуть помічники
         "/spots/summary": { body: SUMMARY },
         "/spots/countries": { body: [] },
         "/pages/home": { body: HOME_PAGE },
+        "/pages/search": { status: 404, body: {} },
       },
       async () => {
         const homeTree = await (Home as unknown as () => Promise<unknown>)();
@@ -298,10 +299,9 @@ test.describe("поверхні справді кличуть помічники
         expect(home).not.toContain("52,501 campsites and motorhome parks");
         expect(home).not.toMatch(/\b52,?501\b/);
 
-        const searchTree = await (
-          SearchPage as unknown as () => Promise<unknown>
-        )();
-        const search = visibleText(renderComponent(() => searchTree, {}));
+        const search = visibleText(
+          await renderAsyncComponent(SearchPage, undefined as never),
+        );
         expect(search).toContain("52,501 campsites across");
       },
     );
