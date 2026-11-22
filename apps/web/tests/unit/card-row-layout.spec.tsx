@@ -156,8 +156,10 @@ test('/guides: розділи мають ct-reveal; рух лише під no-pr
   // Діапазон закінчується піксельним входом, а не часткою висоти розділу.
   expect(reveal.some((r) => /entry 0% entry \d+px/.test(r.decls.get('animation-range') ?? ''))).toBe(true);
   // Кадри: старт не нижче 0.6, кінець 1.
-  const kf = readFileSync(path.join(SRC, 'app/globals.css'), 'utf8').match(/@keyframes ct-reveal\s*\{\s*from\s*\{([^}]*)\}\s*to\s*\{([^}]*)\}/)!;
-  expect(kf, 'немає @keyframes ct-reveal').toBeTruthy();
+  const all = [...readFileSync(path.join(SRC, 'app/globals.css'), 'utf8').matchAll(/@keyframes ct-reveal\s*\{\s*from\s*\{([^}]*)\}\s*to\s*\{([^}]*)\}/g)];
+  expect(all.length, 'немає @keyframes ct-reveal').toBeGreaterThan(0);
+  // Діє ОСТАННЄ визначення: пізніше перекриває раніше.
+  const kf = all[all.length - 1];
   expect(parseFloat(/opacity:\s*([\d.]+)/.exec(kf[1])![1])).toBeGreaterThanOrEqual(0.6);
   expect(parseFloat(/opacity:\s*([\d.]+)/.exec(kf[2])![1])).toBe(1);
 });
