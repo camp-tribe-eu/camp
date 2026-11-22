@@ -301,6 +301,24 @@ export function arrange(
   return all.filter((p) => matches(p, f)).sort((a, b) => compare(a, b, key));
 }
 
+/** Скільки компаній виносимо в «Most depots». */
+export const FEATURED_COUNT = 3;
+
+/**
+ * 🔴 CAMP-444/31. Рядок «Most depots» над сіткою обирають ДАНІ, не людина:
+ * компанії із заявленим числом депо більше нуля, за спаданням числа; за
+ * рівних — за назвою, щоб порядок не стрибав між збірками. Жодної
+ * оплаченої позиції: підпис у розмітці називає саме цей критерій. Менше
+ * компаній із числом, ніж {@link FEATURED_COUNT} — менше карток, не
+ * доповнення «чимось».
+ */
+export function featuredByDepots(all: Provider[]): Provider[] {
+  return all
+    .filter((p) => (p.declaredDepotCount ?? 0) > 0)
+    .sort((a, b) => compare(a, b, "depots"))
+    .slice(0, FEATURED_COUNT);
+}
+
 /** Країни, які справді є в каталозі — перелік не вигадується. */
 export const countriesOf = (all: Provider[]): string[] =>
   [...new Set(all.flatMap((p) => p.countries))].sort();

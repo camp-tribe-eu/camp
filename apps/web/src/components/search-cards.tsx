@@ -141,6 +141,32 @@ export function factsLine(doc: { type?: SpotType; has?: readonly AmenityKey[] })
   return parts.length ? parts.join(' · ') : null;
 }
 
+const TYPE_PHRASE: Record<SpotType, string> = {
+  free: 'Free campsite',
+  paid: 'Paid campsite',
+  camper_stop: 'Camper stop',
+  rv_park: 'RV park',
+  wild: 'Wild camping spot',
+};
+
+/**
+ * CAMP-442/3: one derived sentence — «Paid campsite in Istria, Croatia ·
+ * 5 recorded amenities». Every part comes from the index row (type, region,
+ * country, the «yes» list); a part the row lacks is left out, nothing is
+ * invented, and the amenity count is the number recorded, not «facilities».
+ */
+export function describeCampsite(doc: {
+  type?: SpotType;
+  country: string;
+  region: string;
+  has?: readonly AmenityKey[];
+}): string {
+  const place = [regionTitle(doc.region), countryName(doc.country)].filter(Boolean).join(', ');
+  const head = `${doc.type ? TYPE_PHRASE[doc.type] : 'Campsite'}${place ? ` in ${place}` : ''}`;
+  const n = doc.has?.length ?? 0;
+  return n > 0 ? `${head} · ${n} recorded ${n === 1 ? 'amenity' : 'amenities'}` : head;
+}
+
 const en = (n: number): string => n.toLocaleString('en-GB');
 const plural = (n: number, one: string, many: string): string =>
   `${en(n)} ${n === 1 ? one : many}`;
@@ -157,7 +183,7 @@ export function CampsiteCards({ hits }: { hits: readonly SearchHit[] }) {
           // Кемпінг без назви так і називається: не порожній рядок і не
           // слаг, видаваний за назву.
           title={hit.doc.name || 'Unnamed campsite'}
-          lines={[regionTitle(hit.doc.region), nearLine(hit.label), factsLine(hit.doc)]}
+          lines={[describeCampsite(hit.doc), nearLine(hit.label), factsLine(hit.doc)]}
           cta="View campsite"
           testId="search-card-campsite"
         />
@@ -183,7 +209,7 @@ export function RegionCards({
           flag={r.country}
           kicker={countryName(r.country)}
           title={r.name}
-          lines={[showCounts ? plural(r.count, 'campsite', 'campsites') : null]}
+          lines={[`Camping region in ${countryName(r.country)}`, showCounts ? plural(r.count, 'campsite', 'campsites') : null]}
           cta="See campsites"
           testId="search-card-region"
         />

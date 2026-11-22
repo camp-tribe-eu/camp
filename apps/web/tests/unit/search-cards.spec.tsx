@@ -120,3 +120,25 @@ test('a country without a flag file draws its letters, not a broken image', () =
   expect(html).not.toContain('<img');
   expect(visibleText(html)).toContain('ZZ');
 });
+
+// CAMP-442/3 — a one-line description, derived from the index row.
+test('🔴 a campsite card prints a description built from its own data, and drops parts it lacks', () => {
+  const full: SearchDoc = {
+    ...doc('Camp Mlin', 'hr', 'istria'),
+    type: 'paid',
+    has: ['electricity', 'water', 'shower'],
+  };
+  const text = visibleText(renderComponent(CampsiteCards, { hits: [hit(full)] }));
+  expect(text).toContain('Paid campsite in Istria, Croatia · 3 recorded amenities');
+
+  // No type, no amenities recorded: no invented «facilities», no «paid».
+  const bare = visibleText(renderComponent(CampsiteCards, { hits: [hit(doc('Camp Bare', 'hr', 'istria'))] }));
+  expect(bare).toContain('Campsite in Istria, Croatia');
+  expect(bare).not.toMatch(/recorded|Paid|Free/);
+
+  // The sentence follows the data: another type and one amenity change it.
+  const rv: SearchDoc = { ...doc('Camp Rv', 'it', 'bari'), type: 'rv_park', has: ['wifi'] };
+  expect(visibleText(renderComponent(CampsiteCards, { hits: [hit(rv)] }))).toContain(
+    'RV park in Bari, Italy · 1 recorded amenity',
+  );
+});
