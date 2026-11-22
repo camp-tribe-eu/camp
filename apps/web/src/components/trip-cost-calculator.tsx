@@ -425,8 +425,8 @@ export default function TripCostCalculator({ country }: CalculatorProps) {
             />
             {/* 🔴 The most important sentence in this form. */}
             <p className="mt-1 text-sm text-ink-2">
-              We hold no campsite prices, so we cannot fill this in. Leave it
-              empty and the total is fuel only.
+              Ask the campsite for its nightly price. Leave it empty and the
+              total is fuel only.
             </p>
           </div>
 

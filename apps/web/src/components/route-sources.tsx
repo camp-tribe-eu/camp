@@ -208,15 +208,11 @@ export default function RouteSources({
         className="mt-4 text-xs leading-5 text-ink-2"
         data-boilerplate="odbl-produced-work"
       >
-        This route — its stages, their order and everything written about them —
-        is our own work. The map data under it comes from OpenStreetMap, and a
-        route built from that data is what the Open Database License calls a
-        Produced Work: OpenStreetMap is credited, and the licence&rsquo;s
-        share-alike term does not pass to the route. The campsites and services shown beside each stop are a
-        small selection made on our own criteria, never a listing of everything
-        in the region; this page shows {campsiteCount} campsites and{' '}
-        {serviceCount} service points, {campsiteCount + serviceCount} objects in
-        all.
+        Map data comes from OpenStreetMap and is available under the Open
+        Database License. The stages, their order and the words about them are
+        ours. The campsites and services beside each stop are a short selection,
+        not everything in the region: {campsiteCount} campsites and{' '}
+        {serviceCount} service points on this page.
       </Block>
 
       {/* 🔴 NOT behind `serviceCount > 0`, and that was a real bug.
