@@ -121,12 +121,12 @@ describe('політика приватності: 3.0 поверх 2.9', () => 
     expect(review.note).toContain('PRIVACY 3.1 → 3.2');
   });
 
-  it('🔴 відбиток тексту 3.2 НЕ вписано: його ставлять після викладки, а до того сторож лише попереджає', () => {
+  it('🔴 відбиток тексту 3.2 вписано після викладки 4e8a1bc (#664): тиха переписка на тій самій версії червонить збірку', () => {
     const root = join(__dirname, '..', '..', '..', '..');
     const review = JSON.parse(
       readFileSync(join(root, 'scripts/seo/legal-review.json'), 'utf8'),
     ) as { texts: Record<string, string> };
-    expect(review.texts.privacy).toBeUndefined();
+    expect(review.texts.privacy).toMatch(/^[0-9a-f]{64}$/);
   });
 });
 
