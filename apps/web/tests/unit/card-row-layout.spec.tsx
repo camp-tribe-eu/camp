@@ -60,7 +60,7 @@ function parseCss(css: string): Rule[] {
   return out;
 }
 
-const CONTAINER = '@container (min-width:22rem)';
+const CONTAINER = '@container (min-width:17rem)';
 
 /** Виграшне значення властивості для селектора: останнє серед правил, чий контекст дозволений. */
 function winner(rules: Rule[], selector: string, prop: string, ctxOk: (c: string[]) => boolean) {
