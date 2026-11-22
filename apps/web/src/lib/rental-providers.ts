@@ -9,6 +9,7 @@
 // «сервіс є» означає `included` АБО `extra`, ніколи `unavailable`.
 
 import { apiFetch } from "./api";
+import { siteMode, type SiteMode } from "./environment";
 
 export interface ReviewProfile {
   source: string;
@@ -56,6 +57,11 @@ export interface Provider {
    * як «таких машин немає», а правда — «про 48 ми не знаємо».
    */
   untypedVehicleCount: number;
+  /**
+   * 🔴 CAMP-534. Дата згоди компанії на показ або `null`. Відсутнє поле
+   * читається так само, як `null`: невідомо — отже згоди немає.
+   */
+  consentAt?: string | null;
 }
 
 /** Відповідь `/rental/camper-types` — пʼять типів таксономії, з бази. */
@@ -157,6 +163,26 @@ export interface ProviderPage {
   services: ServiceRow[];
   vehicles: VehicleRow[];
   reviewProfiles: { source: string; profileUrl: string }[];
+  /** CAMP-534. Див. `Provider.consentAt`. */
+  consentAt?: string | null;
+}
+
+/**
+ * 🔴 CAMP-534: ЄДИНИЙ ПРЕДИКАТ «ЧИ МОЖНА ПОКАЗАТИ КОМПАНІЮ».
+ *
+ * Поки сайт закритий, показуємо всі компанії. У публічному режимі —
+ * лише ті, що дали згоду (`consentAt` непорожнє). Інших місць, де це
+ * вирішується, немає: каталог, сторінка компанії, вибір оренди,
+ * `llms.txt` і розмітка беруть дані через `listProviders` /
+ * `getProviderPage`, а ті проходять тут. Режим передається аргументом
+ * (за замовчуванням — режим збірки), щоб тест міг перевірити обидва.
+ */
+export function mayShowProvider(
+  p: { consentAt?: string | null },
+  mode: SiteMode = siteMode(),
+): boolean {
+  if (mode !== "public") return true;
+  return typeof p.consentAt === "string" && p.consentAt.trim() !== "";
 }
 
 export const SORT_KEYS = ["name", "depots", "fleet", "oldest"] as const;
@@ -309,12 +335,28 @@ export const countriesOf = (all: Provider[]): string[] =>
 export const serviceCodesOf = (all: Provider[]): string[] =>
   [...new Set(all.flatMap((p) => p.serviceCodes))].sort();
 
-export async function listProviders(): Promise<Provider[]> {
+export async function listProviders(
+  mode: SiteMode = siteMode(),
+): Promise<Provider[]> {
   const res = await apiFetch("/rental/providers", {
     next: { revalidate: 86_400 },
   });
   if (!res.ok) return [];
-  return (await res.json()) as Provider[];
+  const all = (await res.json()) as Provider[];
+  return all.filter((p) => mayShowProvider(p, mode));
+}
+
+/** Сторінка однієї компанії; `null`, якщо її немає або показувати не можна. */
+export async function getProviderPage(
+  slug: string,
+  mode: SiteMode = siteMode(),
+): Promise<ProviderPage | null> {
+  const res = await apiFetch(`/rental/providers/${encodeURIComponent(slug)}`, {
+    next: { revalidate: 86_400 },
+  });
+  if (!res.ok) return null;
+  const page = (await res.json()) as ProviderPage;
+  return mayShowProvider(page, mode) ? page : null;
 }
 
 /**

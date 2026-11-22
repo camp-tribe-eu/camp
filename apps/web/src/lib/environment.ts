@@ -27,8 +27,10 @@ export type SiteMode = 'public' | 'closed';
  * `NEXT_PUBLIC_SITE_MODE=public` opts a build into being indexable.
  * Anything else — unset, empty, a typo — is treated as closed.
  */
-export const SITE_MODE: SiteMode =
+export const siteMode = (): SiteMode =>
   process.env.NEXT_PUBLIC_SITE_MODE === 'public' ? 'public' : 'closed';
+
+export const SITE_MODE: SiteMode = siteMode();
 
 export const isPublic = SITE_MODE === 'public';
 

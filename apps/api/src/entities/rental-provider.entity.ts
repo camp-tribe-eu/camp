@@ -98,6 +98,17 @@ export class RentalProvider {
   @Column({ type: 'enum', enum: ContentStatus, default: ContentStatus.DRAFT })
   status: ContentStatus;
 
+  /**
+   * CAMP-534. Дата, коли компанія дала згоду на показ. `null` — згоди
+   * немає; у публічному режимі сайту така компанія не показується ніде.
+   */
+  @Column({ name: 'consent_at', type: 'date', nullable: true })
+  consentAt?: string | null;
+
+  /** CAMP-534. Де лежить доказ згоди: номер листа або посилання. */
+  @Column({ name: 'consent_ref', type: 'text', nullable: true })
+  consentRef?: string | null;
+
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
 

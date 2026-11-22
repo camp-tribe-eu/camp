@@ -143,6 +143,12 @@
       "hidden": true,
       "singleton": false,
       "icon": ""
+    },
+    {
+      "collection": "rental_providers",
+      "hidden": false,
+      "singleton": false,
+      "icon": "local_shipping"
     }
   ],
   "fields": [
@@ -373,6 +379,22 @@
     {
       "collection": "site_settings_translations",
       "field": "tagline",
+      "interface": "input",
+      "special": "",
+      "readonly": false,
+      "required": false
+    },
+    {
+      "collection": "rental_providers",
+      "field": "consent_at",
+      "interface": "datetime",
+      "special": "",
+      "readonly": false,
+      "required": false
+    },
+    {
+      "collection": "rental_providers",
+      "field": "consent_ref",
       "interface": "input",
       "special": "",
       "readonly": false,

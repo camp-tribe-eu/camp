@@ -69,6 +69,14 @@ export interface ProviderListItem {
    * «ми не знаємо», — і це брехня мовчанням.
    */
   untypedVehicleCount: number;
+  /**
+   * 🔴 CAMP-534. Дата згоди компанії на показ (`YYYY-MM-DD`) або `null`.
+   * API віддає ВСІХ опублікованих разом із цим полем; ховає тих, у кого
+   * `null`, збірка публічного сайту — одним предикатом у
+   * `apps/web/src/lib/rental-providers.ts`. Посилання на доказ
+   * (`consent_ref`) назовні не йде: це внутрішня примітка власника.
+   */
+  consentAt: string | null;
 }
 
 /** Відповідь `/rental/camper-types` — таксономія, якою звужує каталог. */
@@ -218,6 +226,7 @@ export class RentalProvidersService {
     const rows = (await this.db.query(
       `SELECT p.slug, p.name, p.home_country, p.website,
               p.declared_depot_count, p.declared_fleet_size, p.founded_year,
+              to_char(p.consent_at, 'YYYY-MM-DD') AS consent_at,
               (SELECT count(*) FROM rental_provider_services s
                 WHERE s.provider_id = p.id) AS service_count,
               (SELECT count(*) FROM rental_provider_vehicles v
@@ -262,6 +271,7 @@ export class RentalProvidersService {
       reviewProfiles: profiles.get(String(r.slug)) ?? [],
       camperTypeSlugs: (r.camper_type_slugs as unknown as string[]) ?? [],
       untypedVehicleCount: Number(r.untyped_vehicle_count),
+      consentAt: (r.consent_at as string | null) ?? null,
     }));
   }
 
@@ -294,7 +304,8 @@ export class RentalProvidersService {
 
   async bySlug(slug: string) {
     const rows = (await this.db.query(
-      `SELECT p.* FROM rental_providers p
+      `SELECT p.*, to_char(p.consent_at, 'YYYY-MM-DD') AS consent_day
+         FROM rental_providers p
         WHERE p.slug = $1 AND p.status = 'published'`,
       [slug],
     )) as Record<string, unknown>[];
@@ -350,6 +361,7 @@ export class RentalProvidersService {
       declaredDepotCount: num(p.declared_depot_count as never),
       declaredFleetSize: num(p.declared_fleet_size as never),
       foundedYear: num(p.founded_year as never),
+      consentAt: (p.consent_day as string | null) ?? null,
       sourceUrl: p.source_url ?? null,
       sourceCheckedOn: p.source_checked_on ?? null,
       countries: (

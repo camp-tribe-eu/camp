@@ -3,14 +3,14 @@ import { pagePhoto } from "@/lib/page-photos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { apiFetch, countryName } from "@/lib/api";
+import { countryName } from "@/lib/api";
 import { jsonLdProps } from "@/lib/jsonld";
 import { providerGraph, providerPath } from "@/lib/provider-jsonld";
 import {
+  getProviderPage,
   listProviders,
   scaleParts,
   serviceLabel,
-  type ProviderPage,
 } from "@/lib/rental-providers";
 import Day from "@/components/day";
 import { LayeredBanner } from "@/components/layered-banner";
@@ -19,13 +19,7 @@ import { bannerBackground } from "@/lib/photo-slot";
 
 // CAMP-427 — сторінка однієї компанії, за зразком single product page.
 
-async function getProvider(slug: string): Promise<ProviderPage | null> {
-  const res = await apiFetch(`/rental/providers/${encodeURIComponent(slug)}`, {
-    next: { revalidate: 86_400 },
-  });
-  if (!res.ok) return null;
-  return (await res.json()) as ProviderPage;
-}
+// CAMP-534: читання й фільтр згоди — в `getProviderPage`, одне на всіх.
 
 export async function generateStaticParams() {
   return (await listProviders()).map((p) => ({ slug: p.slug }));
@@ -37,7 +31,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getProvider(slug);
+  const p = await getProviderPage(slug);
   if (!p) return {};
   return {
     title: `${p.name} — camper rental`,
@@ -132,7 +126,7 @@ export default async function ProviderPageView({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const p = await getProvider(slug);
+  const p = await getProviderPage(slug);
   if (!p) notFound();
 
   const path = providerPath(p.slug);
