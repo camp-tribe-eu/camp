@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { euros, FUEL, longDate, ranked } from '@/lib/fuel';
-import { Block } from '@/components/layout';
+import { Block, READ_CENTERED } from '@/components/layout';
 import { Flag } from '@/components/flag';
 
 // CAMP-55 — this week's road-fuel prices, all 27 member states.
@@ -36,10 +36,10 @@ export default function FuelPriceTable({
 
   return (
     <section className="mt-12" aria-labelledby="prices-heading">
-      <h2 id="prices-heading" className="text-2xl text-heading">
+      <h2 id="prices-heading" className={`text-2xl text-heading ${READ_CENTERED}`}>
         What a litre costs across the EU
       </h2>
-      <Block as="p" measure="read" className="mt-2 text-ink-2">
+      <Block as="p" measure="read" className={`mt-2 text-ink-2 ${READ_CENTERED}`}>
         Consumer prices including taxes, for the week of{' '}
         {longDate(FUEL.bulletinDate)}, cheapest diesel first. Crossing one
         border can move the fuel line of a long trip by a third, which is why
@@ -52,9 +52,9 @@ export default function FuelPriceTable({
           роз'їжджаються так далеко, що око губить рядок — а підпис під
           таблицею той самий текст читає на 840. Тож таблиця стає на ту
           саму читальну ширину, що й абзац над нею: 840 → `measure="read"`. */}
-      <Block as="div" measure="read" className="mt-4 overflow-x-auto">
+      <Block as="div" measure="read" className={`mt-4 overflow-x-auto ${READ_CENTERED}`}>
         <table className="w-full min-w-[420px] border-collapse text-sm">
-          <caption className="sr-only">
+          <caption className={`sr-only ${READ_CENTERED}`}>
             Diesel and petrol prices per litre in the 27 EU member states
           </caption>
           <thead>
@@ -116,7 +116,7 @@ export default function FuelPriceTable({
         </table>
       </Block>
 
-      <p className="mt-4 text-sm text-ink-2">
+      <p className={`mt-4 text-sm text-ink-2 ${READ_CENTERED}`}>
         Source: {FUEL.attribution}.{' '}
         <a className="underline" href={FUEL.source}>
           Weekly Oil Bulletin

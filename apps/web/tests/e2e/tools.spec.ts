@@ -643,3 +643,97 @@ test.describe("🔴 CAMP-458 — вигляд списку спорядженн�
     expect(breakInside, "групу можна розірвати між колонками").toBe("avoid");
   });
 });
+
+/**
+ * CAMP-442/35 — «Share» у списку спорядження через Web Share API.
+ *
+ * 🔴 Кнопка є ЛИШЕ там, де `navigator.share` є, і ділиться ТИМ САМИМ
+ * текстом, що «Copy as text». Обидва стани перевіряються у справжньому
+ * браузері: підміна робиться до завантаження сторінки.
+ */
+test.describe("CAMP-442/35 — Share у списку спорядження", () => {
+  test("без navigator.share кнопки немає", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    });
+    await page.goto("/tools/camper-packing-list");
+    await expect(page.getByTestId("packing-count")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy as text" })).toBeEnabled();
+    await expect(page.getByTestId("packing-share")).toHaveCount(0);
+  });
+
+  test("з navigator.share кнопка є й віддає той самий текст, що копіювання", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __shared: unknown[]; __copied: string[] };
+      w.__shared = [];
+      w.__copied = [];
+      Object.defineProperty(navigator, "share", {
+        value: async (d: unknown) => {
+          w.__shared.push(d);
+        },
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (t: string) => void w.__copied.push(t) },
+        configurable: true,
+      });
+    });
+    await page.goto("/tools/camper-packing-list");
+    const share = page.getByTestId("packing-share");
+    await expect(share).toBeVisible();
+    await page.getByRole("button", { name: "Copy as text" }).click();
+    await share.click();
+    const got = await page.evaluate(() => {
+      const w = window as unknown as { __shared: { text: string; url: string }[]; __copied: string[] };
+      return { shared: w.__shared, copied: w.__copied };
+    });
+    expect(got.copied, "копіювання нічого не віддало").toHaveLength(1);
+    expect(got.copied[0].length).toBeGreaterThan(50);
+    expect(got.shared, "share не викликано").toHaveLength(1);
+    expect(got.shared[0].text).toBe(got.copied[0]);
+    expect(got.shared[0].url).toContain("/tools/camper-packing-list?");
+  });
+});
+
+test("CAMP-442/35 — share відхилено (NotAllowedError): падаємо на копіювання, не мовчимо", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __copied: string[] };
+    w.__copied = [];
+    Object.defineProperty(navigator, "share", {
+      value: async () => {
+        throw new DOMException("denied", "NotAllowedError");
+      },
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (t: string) => void w.__copied.push(t) },
+      configurable: true,
+    });
+  });
+  await page.goto("/tools/camper-packing-list");
+  await page.getByTestId("packing-share").click();
+  await expect(page.getByRole("button", { name: "List copied" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.length)).toBe(1);
+});
+
+test("CAMP-442/35 — AbortError (закрив вікно) нічого не копіює", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __copied: string[] };
+    w.__copied = [];
+    Object.defineProperty(navigator, "share", {
+      value: async () => {
+        throw new DOMException("closed", "AbortError");
+      },
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (t: string) => void w.__copied.push(t) },
+      configurable: true,
+    });
+  });
+  await page.goto("/tools/camper-packing-list");
+  await page.getByTestId("packing-share").click();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole("button", { name: "List copied" })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.length)).toBe(0);
+});
