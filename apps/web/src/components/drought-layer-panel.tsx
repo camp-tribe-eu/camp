@@ -31,11 +31,21 @@ import { DroughtCredit } from './drought-panel';
 // means — "outside the area the indicator covers" — because "bare" and
 // "no drought" must not be the same thing to the reader.
 
+const smoothing = (spacing: string) => (
+  <p className={spacing} data-testid="drought-smoothing-note">
+    The colours are smoothed for display. The class shown for a campsite
+    is read from the Copernicus data at its own location.
+  </p>
+);
+
 export function DroughtLayerPanel({
   state,
   pictureReady = true,
+  compact = false,
 }: {
   state: DroughtLayerState;
+  /** CAMP-441 (18): fold the two explanatory sentences; the legend and credit stay in view. */
+  compact?: boolean;
   /**
    * 🔴 CAMP-530. The picture is painted in a worker, so there is a moment when
    * the data has arrived and the picture has not. The key to the colours must
@@ -97,7 +107,15 @@ export function DroughtLayerPanel({
               {formatDay(state.meta.dekad) ?? state.meta.dekad}
             </time>
           </p>
-          <p className="mt-1">{state.meta.cadenceNote}</p>
+          {compact ? (
+            <details className="mt-1">
+              <summary className="cursor-pointer">Notes</summary>
+              <p className="mt-1">{state.meta.cadenceNote}</p>
+              {smoothing('mt-1')}
+            </details>
+          ) : (
+            <p className="mt-1">{state.meta.cadenceNote}</p>
+          )}
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1" data-testid="drought-legend">
             {droughtLegend(state.meta).map((row) => (
               <li key={row.swatch} className="inline-flex items-center gap-1.5">
@@ -135,10 +153,7 @@ export function DroughtLayerPanel({
               read from the Copernicus data under its own point, never from
               the picture. Said where the key is, because a reader looking at
               a rounded edge would otherwise take it for the source's own. */}
-          <p className="mt-2" data-testid="drought-smoothing-note">
-            The colours are smoothed for display. The class shown for a campsite
-            is read from the Copernicus data at its own location.
-          </p>
+          {!compact && smoothing('mt-2')}
           <DroughtCredit meta={state.meta} />
         </>
       )}

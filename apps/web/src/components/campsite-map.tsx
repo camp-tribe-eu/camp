@@ -2795,12 +2795,12 @@ export default function CampsiteMap() {
           the component for why, and why it is a component: the words
           beside Copernicus data are a licence matter, and a check can
           only read them if the panel can be rendered on its own. */}
-      <WildfirePanel state={fireState} on={firesOn} inView={firesHere} />
+      <WildfirePanel state={fireState} on={firesOn} inView={firesHere} compact />
       {/* CAMP-200, CAMP-162. The drought layer's own note: the period, the
           key to the colours and the credit beside the data. Mounted only
           while the layer is on — see the component for why. */}
       {droughtOn && (
-        <DroughtLayerPanel state={droughtStateNow} pictureReady={droughtPictureReady} />
+        <DroughtLayerPanel state={droughtStateNow} pictureReady={droughtPictureReady} compact />
       )}
       {/* CAMP-112. 🔴 ТА САМА ПАНЕЛЬ, ЩО НА СТОРІНЦІ КЕМПІНГА, і це не
           економія: вона вже несе всі сім умов клаузули 5 — службу,
@@ -2833,7 +2833,7 @@ export default function CampsiteMap() {
                     : `${hazardCount} campsites in view are covered by a warning in force.`}
               </p>
             )}
-            <WarningPanel state={state} />
+            <WarningPanel state={state} compact />
           </>
         );
       })()}

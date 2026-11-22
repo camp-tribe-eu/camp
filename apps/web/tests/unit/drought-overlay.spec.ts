@@ -696,6 +696,13 @@ test.describe("paintSmoothOverlay", () => {
     expect(drawing).not.toContain('data-testid="drought-legend"');
     expect(drawing).toContain('data-drawn="no"');
     expect(drawing).toContain('data-state="current"');
+    // CAMP-441 (18): compact folds the two explanatory sentences; legend and credit stay out.
+    const compact = renderComponent(DroughtLayerPanel, { state, pictureReady: true, compact: true });
+    const outside = compact.replace(/<details[\s\S]*?<\/details>/g, "");
+    expect(compact).toContain('data-testid="drought-smoothing-note"');
+    expect(outside).not.toContain('data-testid="drought-smoothing-note"');
+    expect(outside).toContain('data-testid="drought-legend"');
+    expect(outside).toContain('data-boilerplate="drought-credit"');
     const drawn = renderComponent(DroughtLayerPanel, { state, pictureReady: true });
     expect(drawn).toContain('data-testid="drought-legend"');
     expect(visibleText(drawn)).not.toContain("Drawing the drought layer");

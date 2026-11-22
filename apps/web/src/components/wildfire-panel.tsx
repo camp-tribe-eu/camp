@@ -49,10 +49,13 @@ export function WildfirePanel({
   state,
   on,
   inView,
+  compact = false,
 }: {
   state: WildfireState;
   on: boolean;
   inView: number | null;
+  /** CAMP-441 (18): fold the explanatory sentence; credit links stay in view. */
+  compact?: boolean;
 }) {
   const note = wildfireNote(state, inView);
   return (
@@ -81,7 +84,14 @@ export function WildfirePanel({
       ) : (
         <>
           <p className="font-semibold text-heading">{note.headline}</p>
-          <p className="mt-1">{note.detail}</p>
+          {compact && state.kind === 'fresh' ? (
+            <details className="mt-1">
+              <summary className="cursor-pointer">Notes</summary>
+              <p className="mt-1">{note.detail}</p>
+            </details>
+          ) : (
+            <p className="mt-1">{note.detail}</p>
+          )}
           {state.kind === 'fresh' && (
             <p className="mt-1">
               <a
