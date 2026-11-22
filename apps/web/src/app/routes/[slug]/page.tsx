@@ -264,7 +264,8 @@ export default async function RoutePage(props: { params: Promise<Params> }) {
             як «What this route is for» і картка пального під ними. Заміряно
             на проді 19.11 (вікно 1700): `h2` 1652 ліворуч, абзац 840
             ЛІВОРУЧ, картка 840 ПО ЦЕНТРУ — три різні лінії в одній секції.
-            Широким лишається тільки сам перелік етапів. */}
+            Перелік етапів нижче — теж читальна колонка (CAMP-443/25), тож
+            уся секція вузька; на всю ширину в ній нічого немає. */}
         <h2 id="stages-heading" className={`text-xl md:text-[25px] ${READ_CENTERED}`}>
           The stages
         </h2>
@@ -285,7 +286,11 @@ export default async function RoutePage(props: { params: Promise<Params> }) {
             beside a named pump would be a claim about that pump. */}
         <RouteFuelPrices prices={fuelPrices} />
 
-        <ol className="mt-6 space-y-8">
+        {/* 🔴 CAMP-443/25: перелік етапів — теж читальна колонка по центру, як
+            заголовок і вступ над ним. Раніше він був на всю ширину й
+            притиснутий вліво (x≈68), а вступ стояв по центру. Сама секція
+            лишається на всю ширину. */}
+        <ol className={`mt-6 space-y-8 ${READ_CENTERED}`} data-testid="route-stages">
           {route.stages.map((stage, i) => {
             const legFrom = i > 0 ? measured.legs[i - 1] : null;
 

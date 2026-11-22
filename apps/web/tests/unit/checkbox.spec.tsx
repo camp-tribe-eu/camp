@@ -94,6 +94,7 @@ test.describe('CAMP-459: фільтри /routes', () => {
       monthsLabel: 'July',
       suits: ['families'],
       distance: '500 km in a straight line',
+      photo: null,
     },
   ];
 

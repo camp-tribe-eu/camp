@@ -21,10 +21,11 @@ import {
 } from "@/lib/routes";
 import Breadcrumbs from "@/components/breadcrumbs";
 import RouteLibrary, { type RouteCard } from "@/components/route-library";
-import { Block } from "@/components/layout";
+import { Block, READ_CENTERED } from "@/components/layout";
 import { LayeredBanner } from "@/components/layered-banner";
 import { PageSections } from "@/components/page-sections";
 import { pageContent, tickerOf } from "@/lib/page-content";
+import { pagePhoto } from "@/lib/page-photos";
 
 // CAMP-3 / CAMP-45 — the route library index.
 //
@@ -57,7 +58,6 @@ export default async function RoutesIndex() {
   // 🔴 КАТАЛОГ МАРШРУТІВ — НАШІ ВЛАСНІ ЗАПИСИ, вступ — CMS. Відмова
   // бази прибирає лише вступ, а не сторінку.
   const page = await pageContent("routes").catch(() => null);
-
   const cards: RouteCard[] = routes.map((r) => ({
     slug: r.slug,
     name: r.name,
@@ -73,6 +73,11 @@ export default async function RoutesIndex() {
     // 🔴 CAMP-240. The number and its qualifier arrive as ONE string —
     // see `straightLineLabel` for why they are never handed over apart.
     distance: straightLineLabel(r),
+    // 🔴 CAMP-443/17: ВЛАСНЕ ФОТО КОЖНОГО МАРШРУТУ, і більше нічого. Слот
+    // `route-hero` — один на всю сторінку маршруту; якби власник його
+    // заповнив, дванадцять карток отримали б одне фото. Без власного
+    // фото маршруту картка лишається без кадру (порожнє не малюємо).
+    photo: pagePhoto("route", r.slug),
   }));
   const stops = routes.reduce((n, r) => n + r.stages.length, 0);
 
@@ -125,7 +130,7 @@ export default async function RoutesIndex() {
           🔴 ВІДМОВА БАЗИ НЕ КЛАДЕ СТОРІНКУ: каталог маршрутів — наші
           власні записи, і без CMS зникає лише вступ. */}
       {page && (
-        <div className="mt-6">
+        <div className={`mt-6 ${READ_CENTERED}`}>
           <PageSections sections={page.sections} />
         </div>
       )}
@@ -143,7 +148,10 @@ export default async function RoutesIndex() {
           route page, so the two cannot disagree. The two paragraphs that
           used to sit above the list moved down into it: a reader choosing
           a route wants the routes first. */}
-      <section aria-labelledby="how-heading" className="mt-12">
+      <section
+        aria-labelledby="how-heading"
+        className={`mt-12 ${READ_CENTERED}`}
+      >
         <h2 id="how-heading" className="text-xl md:text-[25px]">
           How these routes are put together
         </h2>
