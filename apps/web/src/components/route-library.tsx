@@ -5,6 +5,7 @@ import Checkbox from '@/components/checkbox';
 import Link from 'next/link';
 import { TRAVELLER_LABEL, type TravellerTag } from '@/lib/route-types';
 import { Block } from '@/components/layout';
+import { PhotoFrame, PHOTO_RATIOS, type PhotoImage } from '@/components/photo-frame';
 
 // CAMP-45 — the filterable list on /routes.
 //
@@ -43,6 +44,13 @@ export interface RouteCard {
    * qualifier, and does not have to import the route data to know it.
    */
   distance: string;
+  /**
+   * 🔴 CAMP-443/17. The picture the route page itself opens with (owner's
+   * `route-hero` slot, else the generated one of this route), resolved by
+   * the page. `null` = no frame at all — a card never shows the
+   * placeholder silhouette.
+   */
+  photo: PhotoImage | null;
 }
 
 const MONTH_GROUPS: { id: string; label: string; months: number[] }[] = [
@@ -234,6 +242,14 @@ export default function RouteLibrary({ routes }: { routes: RouteCard[] }) {
                 href={`/routes/${r.slug}`}
                 className="flex h-full flex-col rounded-card border border-line-2 bg-surface p-5 hover:border-line-blue"
               >
+                {r.photo && (
+                  <PhotoFrame
+                    image={{ ...r.photo, alt: '' }}
+                    ratio={PHOTO_RATIOS.hero}
+                    slot="route-card"
+                    className="mb-4"
+                  />
+                )}
                 <span className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-2">
                   {r.countryNames.join(' · ')}
                 </span>

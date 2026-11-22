@@ -285,7 +285,11 @@ export default async function RoutePage(props: { params: Promise<Params> }) {
             beside a named pump would be a claim about that pump. */}
         <RouteFuelPrices prices={fuelPrices} />
 
-        <ol className="mt-6 space-y-8">
+        {/* 🔴 CAMP-443/25: перелік етапів — теж читальна колонка по центру, як
+            заголовок і вступ над ним. Раніше він був на всю ширину й
+            притиснутий вліво (x≈68), а вступ стояв по центру. Сама секція
+            лишається на всю ширину. */}
+        <ol className={`mt-6 space-y-8 ${READ_CENTERED}`} data-testid="route-stages">
           {route.stages.map((stage, i) => {
             const legFrom = i > 0 ? measured.legs[i - 1] : null;
 

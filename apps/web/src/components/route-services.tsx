@@ -29,6 +29,7 @@ import {
   type StageServices,
 } from '@/lib/route-services';
 import { Block, READ_CENTERED } from '@/components/layout';
+import { ServiceIcon } from '@/components/service-icons';
 
 // CAMP-113 — what a driver needs between the campsites, beside each stop.
 //
@@ -383,7 +384,10 @@ function ServiceRow({
         className="grid grid-cols-1 gap-x-4 border-t border-line-2 py-2 sm:grid-cols-[11rem_1fr]"
         data-testid={`service-${kind}-absent`}
       >
-        <dt className="text-sm font-semibold text-heading">{label}</dt>
+        <dt className="flex items-start gap-2 text-sm font-semibold text-heading">
+          <ServiceIcon kind={kind} />
+          <span>{label}</span>
+        </dt>
         <dd className="text-sm leading-6 text-ink-2">
           {/* 🔴 "Our database holds none", never "there is none". We can
               make the first statement and not the second, and a driver
@@ -407,7 +411,10 @@ function ServiceRow({
       className="grid grid-cols-1 gap-x-4 border-t border-line-2 py-2 sm:grid-cols-[11rem_1fr]"
       data-testid={`service-${kind}`}
     >
-      <dt className="text-sm font-semibold text-heading">{label}</dt>
+      <dt className="flex items-start gap-2 text-sm font-semibold text-heading">
+          <ServiceIcon kind={kind} />
+          <span>{label}</span>
+        </dt>
       <dd className="text-sm leading-6">
         <span className={point.name ? 'text-heading' : 'text-ink-2 italic'}>
           {name}
