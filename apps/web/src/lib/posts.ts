@@ -289,3 +289,75 @@ export function parsePageNumber(raw: string): number | null {
   const n = Number(raw);
   return n >= 2 ? n : null;
 }
+
+/**
+ * CAMP-445/5 — tag filter pills of the blog index.
+ *
+ * Tags are written by a person in Directus, so the pill list is DERIVED from
+ * the posts that exist: a tag no post carries has no pill, and nothing here
+ * is a typed list of tags.
+ *
+ * 🔴 SLUGS ARE UNICODE-AWARE AND NEVER MERGE TWO DISTINCT TAGS. «Кемпінг»
+ * and «Ελλάδα» keep their letters (an ASCII-only slug erased them, and the
+ * pill with them); «C++» and «C#» both reduce to "c", so the second one in
+ * sorted order becomes "c-2". Identity is the tag trimmed, whitespace-
+ * collapsed and lower-cased, so "Gear"/"gear" are one tag and "Van life"/
+ * "van-life" are two. The numbering depends on the SET of tags, not on post
+ * order, so an address does not move when a post is added.
+ */
+const tagKey = (tag: string): string =>
+  tag.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+
+const slugBase = (tag: string): string =>
+  tag
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "") || "tag";
+
+export interface TagPill {
+  slug: string;
+  label: string;
+}
+
+interface TagEntry extends TagPill {
+  key: string;
+}
+
+function tagEntries(posts: readonly { tags: readonly string[] }[]): TagEntry[] {
+  const labels = new Map<string, string>();
+  for (const p of posts)
+    for (const t of p.tags) {
+      const key = tagKey(t);
+      if (key && !labels.has(key)) labels.set(key, t.trim());
+    }
+  const used = new Map<string, number>();
+  const out: TagEntry[] = [];
+  for (const key of [...labels.keys()].sort()) {
+    const base = slugBase(key);
+    const n = (used.get(base) ?? 0) + 1;
+    used.set(base, n);
+    out.push({ key, label: labels.get(key) as string, slug: n === 1 ? base : `${base}-${n}` });
+  }
+  return out.sort((a, b) => a.label.localeCompare(b.label, "en"));
+}
+
+export const tagPills = (
+  posts: readonly { tags: readonly string[] }[],
+): TagPill[] => tagEntries(posts).map(({ slug, label }) => ({ slug, label }));
+
+/** `slug` may arrive percent-encoded from the URL. */
+export function postsWithTag<T extends { tags: readonly string[] }>(
+  posts: readonly T[],
+  slug: string,
+): T[] {
+  let want = slug;
+  try {
+    want = decodeURIComponent(slug);
+  } catch {
+    /* keep as is */
+  }
+  const entry = tagEntries(posts).find((e) => e.slug === want);
+  return entry ? posts.filter((p) => p.tags.some((t) => tagKey(t) === entry.key)) : [];
+}

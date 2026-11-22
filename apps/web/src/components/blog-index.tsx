@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import PostCards from '@/components/post-cards';
 import { breadcrumbList, collectionGraph, jsonLdProps } from '@/lib/jsonld';
-import { pageCount, postDate, type PostSummary } from '@/lib/posts';
+import { pageCount, postDate, tagPills, type PostSummary } from '@/lib/posts';
 import Breadcrumbs from '@/components/breadcrumbs';
 import { Block } from '@/components/layout';
 
@@ -25,23 +25,38 @@ export function blogPagePath(n: number): string {
   return n <= 1 ? BLOG_PATH : `${BLOG_PATH}/page/${n}`;
 }
 
+/** Адреса сторінки тегу (CAMP-445/5). */
+export function blogTagPath(slug: string): string {
+  return `${BLOG_PATH}/tag/${encodeURIComponent(slug)}`;
+}
+
 export default function BlogIndexView({
   all,
   posts,
   page,
+  tag,
 }: {
+  /** Slug активного тегу; без нього — каталог «All». */
+  tag?: string;
   /** Весь перелік — потрібен для лічильника сторінок. */
   all: readonly PostSummary[];
   /** Зріз, який малюється. */
   posts: readonly PostSummary[];
   page: number;
 }) {
-  const total = pageCount(all.length);
-  const path = blogPagePath(page);
+  const total = tag ? 1 : pageCount(all.length);
+  const pills = tagPills(all);
+  const active = tag ? pills.find((p) => p.slug === tag) : undefined;
+  const path = active ? blogTagPath(active.slug) : blogPagePath(page);
 
   const crumbs = [
     { name: 'CampTribe', path: '/' },
-    ...(page > 1
+    ...(active
+      ? [
+          { name: BLOG_TITLE, path: BLOG_PATH },
+          { name: active.label, path },
+        ]
+      : page > 1
       ? [
           { name: BLOG_TITLE, path: BLOG_PATH },
           { name: `Page ${page}`, path },
@@ -56,7 +71,11 @@ export default function BlogIndexView({
           '@context': 'https://schema.org',
           '@graph': [
             collectionGraph({
-              name: page > 1 ? `${BLOG_TITLE} — page ${page}` : BLOG_TITLE,
+              name: active
+                ? `${BLOG_TITLE} — ${active.label}`
+                : page > 1
+                  ? `${BLOG_TITLE} — page ${page}`
+                  : BLOG_TITLE,
               description: BLOG_DESCRIPTION,
               path,
               items: posts.map((p) => ({
@@ -75,9 +94,40 @@ export default function BlogIndexView({
           на сторінці блогу демо-стору: сторінка відкривається назвою, а не
           рядком над картками. Опис під ним — та сама центрована колонка. */}
       <h1 className="mt-4 text-center text-4xl leading-tight md:text-[56px]">
-        {BLOG_TITLE}
+        {active ? `Posts tagged ${active.label}` : BLOG_TITLE}
       </h1>
-      <Block as="p" measure="narrow" className="mt-4 text-center text-ink-2">{BLOG_DESCRIPTION}</Block>
+      {!active && (
+        <Block as="p" measure="narrow" className="mt-4 text-center text-ink-2">{BLOG_DESCRIPTION}</Block>
+      )}
+
+      {/* CAMP-445/5: фільтр за тегом — справжні посилання (працює без JS,
+          краулер їх бачить). Пілюлі виводяться з дописів, тож тег без
+          дописів пілюлі не має; немає тегів взагалі — немає й рядка. */}
+      {pills.length > 0 && (
+        <nav
+          aria-label="Filter posts by tag"
+          className="mt-8 flex flex-wrap justify-center gap-2"
+          data-testid="blog-tag-pills"
+        >
+          {[{ slug: '', label: 'All', href: BLOG_PATH }, ...pills.map((p) => ({ slug: p.slug, label: p.label, href: blogTagPath(p.slug) }))].map((p) => {
+            const current = p.slug === (active?.slug ?? '');
+            return (
+              <Link
+                key={p.slug || 'all'}
+                href={p.href}
+                aria-current={current ? 'page' : undefined}
+                className={`rounded-full border px-4 py-1.5 text-sm ${
+                  current
+                    ? 'border-line-blue bg-accent-surface font-semibold text-heading'
+                    : 'border-line-2 hover:bg-surface-2'
+                }`}
+              >
+                {p.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
 
       {posts.length === 0 ? (
         // 🔴 Порожньо сказано словами, а не порожнім списком: читач має
