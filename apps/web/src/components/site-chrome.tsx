@@ -287,7 +287,7 @@ export function SiteHeader({
 export const SEARCH_HREF = "/search";
 
 const ICON_BUTTON =
-  "size-12 place-items-center rounded-full text-heading ct-button-motion hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-blue group-data-[stacked=true]/header:text-[#fff] group-data-[stacked=true]/header:hover:bg-transparent";
+  "ct-glass-btn size-12 place-items-center rounded-full text-heading ct-button-motion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-blue group-data-[stacked=true]/header:text-[#fff]";
 
 function SearchIconLink({ item }: { item: NavItem }) {
   return (

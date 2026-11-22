@@ -296,6 +296,28 @@ test.describe("🔴 CAMP-365 — меню з бази", () => {
     ).toEqual([]);
   });
 
+  // 🔴 CAMP-441/2 — «кожна сторінка досяжна з МЕНЮ», а меню — це шапка:
+  // підвал бачать не всі, і саме так зима жила лише в колонці підвалу
+  // (CAMP-525). Тест вище лічить шапку, підвал і мобільне меню разом, тож
+  // сторінка лише з підвалу його не червонила.
+  test('🔴 кожна видима сторінка є саме в ШАПЦІ, а не лише в підвалі', async ({
+    request,
+  }) => {
+    const visible = staticRoutes().filter(
+      (r) => !NOT_IN_MENU.some((e) => e.path === r),
+    );
+    expect(visible.length, 'видимих маршрутів замало').toBeGreaterThan(5);
+    const res = await request.get(`${API}/navigation`);
+    expect(res.ok(), `GET ${API}/navigation → ${res.status()}`).toBe(true);
+    const body = (await res.json()) as Record<string, NavItem[] | undefined>;
+    const inHeader = new Set(flatten(body.header ?? []).map((i) => i.href));
+    expect(
+      visible.filter((r) => !inHeader.has(r)),
+      'сторінка є лише в підвалі: додай рядок location=header міграцією, ' +
+        'або впиши у NOT_IN_MENU з причиною',
+    ).toEqual([]);
+  });
+
   // 🔴 CAMP-448 — РОЗШИРЕННЯ СТОРОЖА: «досяжна з меню» міряється по
   // НАМАЛЬОВАНІЙ сторінці, а не по відповіді API. Попередній тест звіряє
   // маршрути з `/navigation`; рядок у базі, який шапка чи підвал не

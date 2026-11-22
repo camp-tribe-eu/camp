@@ -772,6 +772,38 @@ a.ct-popup-title:hover {
   }
 }
 
+/* CAMP-441/9 — кнопки шапки (пошук, кабінет, тема) — скло, як і сама смуга.
+ *
+ * 🔴 Те саме тло й те саме розмиття, що в `.ct-glass` вище (одна непрозорість
+ * `--glass-tint`, а не нова): окремі числа розійшлися б із порогом читаності,
+ * заміряним для смуги. Контур 1px — щоб кнопка читалась як кнопка на склі.
+ * В острові (`data-stacked="true"`) смуга темна, а значок білий, тож і скло
+ * кнопки — біла напівпрозорість, а не світла поверхня: білий на світлому
+ * провалив би контраст. Без `backdrop-filter` — суцільна поверхня, як у смуги. */
+.ct-glass-btn {
+  background-color: color-mix(in srgb, var(--surface) var(--glass-tint), transparent);
+  backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.ct-glass-btn:hover {
+  background-color: var(--surface-2);
+}
+header[data-stacked="true"] .ct-glass-btn {
+  background-color: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+header[data-stacked="true"] .ct-glass-btn:hover {
+  background-color: rgb(255 255 255 / 0.24);
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .ct-glass-btn {
+    background-color: var(--surface);
+  }
+}
+
 /* CAMP-374 — шари мапи лишаються всередині мапи.
  *
  * 🔴 ЗАМІРЯНО РЕЦЕНЗІЄЮ: `maplibre-gl.css` дає завісі «прокрутка з

@@ -7,6 +7,7 @@ import {
   SPOT_TYPE_LABEL_SHORT,
 } from "@/lib/api";
 import { SELECT_CHEVRON_ROOM, SelectChevron } from "./select-chevron";
+import { HomeSearchInput } from "./home-search-input";
 
 /**
  * Пошуковий віджет першого екрана — CAMP-488.
@@ -40,6 +41,12 @@ const FIND_CSS = `
 .ct-find__input::placeholder{color:var(--color-ink-2);font-weight:400;opacity:1}
 .ct-find__input:focus-visible{outline:2px solid var(--color-line-blue);outline-offset:2px}
 .ct-find__button{height:56px;padding:0 32px;font-size:1rem}
+.ct-find__combo{position:relative;flex:1 1 auto}
+.ct-find__list{position:absolute;inset-inline:0;top:100%;z-index:5;margin-top:4px;max-height:18rem;overflow:auto;padding:4px;border:1px solid var(--color-line-2);border-radius:calc(var(--r,16px) * .75);background:var(--color-surface);box-shadow:var(--shadow-pop,0 8px 24px -12px rgba(0,0,0,.25))}
+.ct-find__option{display:flex;flex-direction:column;padding:8px 16px;border-radius:8px;cursor:pointer;color:var(--color-heading)}
+.ct-find__option[aria-selected=true],.ct-find__option:hover{background:var(--color-surface-2)}
+.ct-find__option-name{font-weight:600;overflow-wrap:anywhere}
+.ct-find__option-kind{font-size:.875rem;color:var(--color-ink-2)}
 .ct-find__filters{display:grid;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-line-2)}
 .ct-find__sub{font-size:.9375rem;font-weight:600;color:var(--color-heading)}
 .ct-find__field{position:relative;display:block}
@@ -67,15 +74,11 @@ export function SearchWidget({ search }: { search: SearchView }) {
           {search.label}
         </h2>
         <div className="ct-find__row">
-          <input
-            className="ct-find__input"
-            type="search"
+          <HomeSearchInput
             name="q"
-            autoComplete="off"
-            enterKeyHint="search"
             placeholder={search.placeholder ?? undefined}
-            aria-labelledby={titleId}
-            data-testid="home-search-input"
+            labelledBy={titleId}
+            testId="home-search-input"
           />
           <button
             type="submit"
