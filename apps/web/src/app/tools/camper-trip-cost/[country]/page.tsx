@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import TripCostCalculator from '@/components/trip-cost-calculator';
 import FuelPriceTable from '@/components/fuel-price-table';
 import FeatureRow from '@/components/feature-row';
+import { ListIcon, TentIcon } from '@/components/tool-icons';
 import {
   borderPrices,
   budget,
@@ -21,7 +22,7 @@ import {
 import { abs, breadcrumbList, jsonLdProps } from '@/lib/jsonld';
 import { alternatesFor } from '@/lib/i18n';
 import { getCountries } from '@/lib/api';
-import { Block } from '@/components/layout';
+import { Block, READ_CENTERED } from '@/components/layout';
 
 // CAMP-55 — one page per member state.
 //
@@ -100,25 +101,6 @@ export async function generateMetadata({
  * проєкті немає: кожен компонент малює свої вбудованим `<svg>`. Заводити
  * його заради двох значків означало б вирішити це питання мимохідь.
  */
-function TentIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M12 3.5 3 19.5h18L12 3.5Z" strokeLinejoin="round" />
-      <path d="M12 9.5 7.5 19.5h9L12 9.5Z" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function ListIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M8 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H16" />
-      <rect x="8" y="2.5" width="8" height="4" rx="1.2" />
-      <path d="m8.5 11.5 1.6 1.6 3.2-3.2M8.5 16.5l1.6 1.6 3.2-3.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export default async function CountryTripCostPage({
   params,
 }: {
@@ -175,26 +157,26 @@ export default async function CountryTripCostPage({
         })}
       />
 
-      <nav aria-label="Breadcrumb" className="text-sm text-ink-2">
+      <nav aria-label="Breadcrumb" className={`text-sm text-ink-2 ${READ_CENTERED}`}>
         <Link className="underline" href="/tools/camper-trip-cost">
           Camper trip cost
         </Link>{' '}
         / {c.name}
       </nav>
 
-      <h1 className="mt-2 text-3xl leading-tight md:text-[42px]">
+      <h1 className={`mt-2 text-3xl leading-tight md:text-[42px] ${READ_CENTERED}`}>
         Camper trip costs in {c.name}
       </h1>
 
       {c.diesel === null ? (
-        <Block as="p" measure="read" className="mt-4 text-ink-2">
+        <Block as="p" measure="read" className={`mt-4 text-ink-2 ${READ_CENTERED}`}>
           The European Commission&rsquo;s bulletin reports no diesel price for{' '}
           {c.name} in the week of {week}. Rather than estimate one, the
           calculator below is set to whatever you choose.
         </Block>
       ) : (
         <>
-          <Block as="p" measure="read" className="mt-4 text-ink-2">
+          <Block as="p" measure="read" className={`mt-4 text-ink-2 ${READ_CENTERED}`}>
             Diesel in {c.name} costs{' '}
             <strong className="text-ink">{euros(c.diesel, 3)}</strong> a litre
             this week, including taxes
@@ -225,7 +207,7 @@ export default async function CountryTripCostPage({
           </Block>
 
           {worked && (
-            <Block as="p" measure="read" className="mt-3 text-ink-2">
+            <Block as="p" measure="read" className={`mt-3 text-ink-2 ${READ_CENTERED}`}>
               In practice: a {EXAMPLE.label.toLowerCase()} doing{' '}
               {EXAMPLE.start} litres per 100 km over{' '}
               {EXAMPLE_KM.toLocaleString('en-GB')} km burns{' '}
@@ -239,7 +221,7 @@ export default async function CountryTripCostPage({
       )}
 
       {spread !== null && (
-        <Block as="p" measure="read" className="mt-3 text-ink-2">
+        <Block as="p" measure="read" className={`mt-3 text-ink-2 ${READ_CENTERED}`}>
           {Math.abs(spread) < 0.02 ? (
             <>
               Petrol and diesel cost almost the same in {c.name} this week —{' '}
@@ -267,7 +249,7 @@ export default async function CountryTripCostPage({
         </Block>
       )}
 
-      <Block as="p" measure="read" className="mt-3 text-ink-2">
+      <Block as="p" measure="read" className={`mt-3 text-ink-2 ${READ_CENTERED}`}>
         Campsite prices are not on this page because{' '}
         <strong className="text-ink">we do not hold any</strong>. Enter what you
         expect a pitch to cost and the total will keep the two apart.
@@ -282,10 +264,10 @@ export default async function CountryTripCostPage({
           position to write for somebody actually driving. */}
       {borders.length > 0 ? (
         <section className="mt-10" aria-labelledby="borders-heading">
-          <h2 id="borders-heading" className="text-2xl text-heading">
+          <h2 id="borders-heading" className={`text-2xl text-heading ${READ_CENTERED}`}>
             Across the border from {c.name}
           </h2>
-          <Block as="p" measure="read" className="mt-2 text-ink-2">
+          <Block as="p" measure="read" className={`mt-2 text-ink-2 ${READ_CENTERED}`}>
             {cheaperAcross.length === 0 ? (
               <>
                 Diesel is dearer in every country {c.name} has a land border
@@ -335,7 +317,7 @@ export default async function CountryTripCostPage({
               </li>
             ))}
           </Block>
-          <Block as="p" measure="read" className="mt-3 text-sm text-ink-2">
+          <Block as="p" measure="read" className={`mt-3 text-sm text-ink-2 ${READ_CENTERED}`}>
             A tank is taken as {TANK_LITRES} litres to keep the arithmetic
             plain — scale it to your own. Border prices move every week, and
             these are from {week}.
@@ -343,10 +325,10 @@ export default async function CountryTripCostPage({
         </section>
       ) : (
         <section className="mt-10" aria-labelledby="borders-heading">
-          <h2 id="borders-heading" className="text-2xl text-heading">
+          <h2 id="borders-heading" className={`text-2xl text-heading ${READ_CENTERED}`}>
             {c.name} against the rest of the Union
           </h2>
-          <Block as="p" measure="read" className="mt-2 text-ink-2">
+          <Block as="p" measure="read" className={`mt-2 text-ink-2 ${READ_CENTERED}`}>
             {c.name} has no land border with another EU country, so there is no
             cheaper tank to reach by driving — you fill up at the price here.
             What that price is worth is a comparison rather than a decision:
@@ -375,7 +357,7 @@ export default async function CountryTripCostPage({
               </li>
             ))}
           </Block>
-          <Block as="p" measure="read" className="mt-3 text-sm text-ink-2">
+          <Block as="p" measure="read" className={`mt-3 text-sm text-ink-2 ${READ_CENTERED}`}>
             A tank is taken as {TANK_LITRES} litres to keep the arithmetic
             plain. Figures from {week}, and they move every week.
           </Block>

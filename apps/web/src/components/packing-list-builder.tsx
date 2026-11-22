@@ -149,10 +149,14 @@ export default function PackingListBuilder() {
   // fault appears, and the retry that went green is exactly what would
   // have hidden it.
   const [ready, setReady] = useState(false);
+  // Share is feature-detected after mount: the server cannot know, and the
+  // slot below is reserved-free (the button simply appears in the flex row).
+  const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
     const parsed = fromSearch(window.location.search);
     setReady(true);
+    setCanShare(typeof navigator.share === 'function');
     setInput(parsed.input);
     setDraft({
       nights: String(parsed.input.nights),
@@ -196,6 +200,19 @@ export default function PackingListBuilder() {
         window.history.replaceState(null, '', toSearch(input, done, own));
       }
       setCopied(null);
+    }
+  };
+
+  // Same text the "Copy as text" button produces, plus the link.
+  const share = async () => {
+    try {
+      await navigator.share({
+        title: 'Camper packing list',
+        text: asText(groups),
+        url: `${window.location.origin}${window.location.pathname}${toSearch(input, done, own)}`,
+      });
+    } catch {
+      // Dismissing the share sheet rejects with AbortError; nothing to do.
     }
   };
 
@@ -352,6 +369,16 @@ export default function PackingListBuilder() {
         >
           {copied === 'text' ? 'List copied' : 'Copy as text'}
         </button>
+        {canShare && (
+          <button
+            type="button"
+            data-testid="packing-share"
+            onClick={share}
+            className="rounded border border-line-2 px-4 py-2 text-sm font-medium text-ink hover:border-line-blue"
+          >
+            Share
+          </button>
+        )}
       </div>
 
       {/* 🔴 CAMP-458: свої пункти. Власник: «дати людині додавати СВОЇ

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import TripCostCalculator from '@/components/trip-cost-calculator';
 import FuelPriceTable from '@/components/fuel-price-table';
 import Faq from '@/components/faq';
+import FeatureRow from '@/components/feature-row';
+import { ListIcon, MapIcon } from '@/components/tool-icons';
 import { FUEL, isStale, longDate, ranked } from '@/lib/fuel';
 import { abs, jsonLdProps } from '@/lib/jsonld';
 import { alternatesFor } from '@/lib/i18n';
@@ -168,17 +169,28 @@ export default function TripCostPage() {
         />
       </section>
 
-      <p className="mt-10 text-ink-2">
-        Looking for somewhere to put the van?{' '}
-        <Link className="underline" href="/map">
-          The map
-        </Link>{' '}
-        has every campsite we hold, and{' '}
-        <Link className="underline" href="/tools/camper-packing-list">
-          the packing list
-        </Link>{' '}
-        covers what to take.
-      </p>
+      <nav className="mt-10" aria-label="Where to go next">
+        <FeatureRow
+          iconSide="left"
+          testId="next-steps"
+          items={[
+            {
+              key: 'map',
+              href: '/map',
+              icon: <MapIcon />,
+              title: 'The map',
+              text: 'Every campsite we hold.',
+            },
+            {
+              key: 'packing',
+              href: '/tools/camper-packing-list',
+              icon: <ListIcon />,
+              title: 'What to pack',
+              text: 'Built from how you travel.',
+            },
+          ]}
+        />
+      </nav>
     </main>
   );
 }

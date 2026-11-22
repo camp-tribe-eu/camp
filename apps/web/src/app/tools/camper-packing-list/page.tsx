@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import FeatureRow from '@/components/feature-row';
+import { CalculatorIcon } from '@/components/tool-icons';
 import PackingListBuilder from '@/components/packing-list-builder';
 import { abs, jsonLdProps } from '@/lib/jsonld';
 import { alternatesFor } from '@/lib/i18n';
@@ -68,13 +69,21 @@ export default function PackingListPage() {
 
       <PackingListBuilder />
 
-      <p className="mt-10 text-ink-2">
-        Working out the budget too?{' '}
-        <Link className="underline" href="/tools/camper-trip-cost">
-          The trip cost calculator
-        </Link>{' '}
-        uses this week&rsquo;s real fuel prices for every EU country.
-      </p>
+      <nav className="mt-10" aria-label="Where to go next">
+        <FeatureRow
+          iconSide="left"
+          testId="next-steps"
+          items={[
+            {
+              key: 'cost',
+              href: '/tools/camper-trip-cost',
+              icon: <CalculatorIcon />,
+              title: 'Trip cost calculator',
+              text: 'This week’s real fuel prices, every EU country.',
+            },
+          ]}
+        />
+      </nav>
     </main>
   );
 }
