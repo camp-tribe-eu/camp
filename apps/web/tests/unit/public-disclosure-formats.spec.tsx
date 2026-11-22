@@ -301,16 +301,14 @@ test.describe('<RouteSources>: назва, джерело, ліцензія, д�
     expect(html).toContain('Open Database License');
   });
 
-  test('🔴 УМОВА ЛІЦЕНЗІЇ: позиція Produced Work лишилась, людською мовою (CAMP-463)', () => {
+  test('🔴 УМОВА ЛІЦЕНЗІЇ: джерело й ліцензія названі, без внутрішньої кухні (CAMP-463, 443/38)', () => {
     const text = guardText(render());
-    // Зміст ліцензії: джерело названо, це Produced Work, share-alike на
-    // маршрут не переходить. Слово «derivative database» зникло — це
-    // мова юриста, а не читача.
-    expect(text).toContain('comes from OpenStreetMap');
-    expect(text).toContain('Open Database License calls a Produced Work');
-    expect(text).toContain('OpenStreetMap is credited');
-    expect(text).toContain('share-alike term does not pass to the route');
-    expect(text).not.toMatch(/derivative database/i);
+    // ODbL §4.3 вимагає позначки джерела й ліцензії — вона лишається.
+    // Наша правова позиція («Produced Work», share-alike) — кухня, не для
+    // читача (рецензія власника 443/38, 445/10); вона живе в коді й реєстрі.
+    expect(text).toContain('Map data comes from OpenStreetMap');
+    expect(text).toContain('Open Database License');
+    expect(text).not.toMatch(/Produced Work|share-alike|derivative database/i);
   });
 });
 

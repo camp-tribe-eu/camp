@@ -114,11 +114,9 @@ export default function TripCostPage() {
         dated, for the week of {longDate(FUEL.bulletinDate)}.
       </Block>
       <Block as="p" measure="read" className="mt-3 text-ink-2">
-        What it does not do is guess at the rest.{' '}
-        <strong className="text-ink">We hold no campsite prices</strong> — this
-        site links to operators instead of mirroring their rates — so the pitch
-        figure is yours to fill in, and the result tells you which half of the
-        total came from a measurement and which half came from you.
+        Pitch prices change with the season and the pitch, so that figure is
+        yours to fill in — check it with the campsite. The result shows which
+        part of the total is measured and which part you entered.
       </Block>
 
       {/* 🔴 isStale existed and nothing called it — a guard written and
