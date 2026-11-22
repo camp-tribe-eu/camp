@@ -6,7 +6,7 @@ import { CamperTypeIcon } from "@/components/camper-type-icon";
 import { countryName } from "@/lib/api";
 import { jsonLdProps } from "@/lib/jsonld";
 import { companyHref } from "@/lib/rental-dates";
-import { heldSpecs, type CamperModel } from "@/lib/rental-models";
+import { heldSpecs, publishedCountries, type CamperModel } from "@/lib/rental-models";
 import { providerPath } from "@/lib/provider-jsonld";
 
 // CAMP-444 (444/21): the body of a camper model page, apart from the route
@@ -88,8 +88,21 @@ export default function CamperModelView({
         <h2 id="where" className="text-xl text-heading">Where and how to book</h2>
         <p className="mt-2 text-ink-2" data-testid="model-countries">
           {m.providerName} gives out vehicles in{" "}
-          {m.countries.map((c) => countryName(c)).join(", ")}. Depot addresses
-          are not held yet.
+          {publishedCountries(m.countries).map((c) => countryName(c)).join(", ")}
+          {m.sourceCheckedOn && (
+            <>
+              ; read{" "}
+              {m.sourceUrl ? (
+                <a className="underline" href={m.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">
+                  <Day value={m.sourceCheckedOn} />
+                </a>
+              ) : (
+                <Day value={m.sourceCheckedOn} />
+              )}{" "}
+              from the company&rsquo;s own site
+            </>
+          )}
+          . Depot addresses are not held yet.
         </p>
         {site && (
           <p className="mt-2">

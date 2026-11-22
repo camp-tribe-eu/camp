@@ -32,6 +32,9 @@ export async function generateMetadata({
   const m = await find(await params);
   if (!m) return {};
   return {
+    // Thin until partner data arrives: no price, no availability, and some
+    // models have no specification at all. Not for the index yet.
+    robots: { index: false, follow: true },
     title: `${m.vehicle.name} — ${m.providerName} camper`,
     description: `Specs of the ${m.vehicle.name} from ${m.providerName}, as the company lists them, with the date we read them.`,
   };

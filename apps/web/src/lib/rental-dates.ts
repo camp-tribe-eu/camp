@@ -14,7 +14,7 @@ export interface DateRange {
   error: string | null;
 }
 
-const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+export const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** A real calendar day in `YYYY-MM-DD` form, else null. */
 export function validDay(value: string | null | undefined): string | null {
@@ -55,4 +55,36 @@ export function rangeFromQuery(search: string): DateRange {
  */
 export function companyHref(website: string | null): string | null {
   return website;
+}
+
+/**
+ * Wires a pair of date inputs inside `root` so a return date that is not
+ * after the pick-up blocks the form and says why. Plain DOM and
+ * self-contained (it takes `check` as an argument) so a test can run the
+ * very same function in a real browser. Returns the clean-up.
+ */
+export function bindDateRange(
+  root: HTMLElement,
+  check: (from: string, to: string) => { error: string | null },
+): () => void {
+  const from = root.querySelector<HTMLInputElement>('input[name="from"]');
+  const to = root.querySelector<HTMLInputElement>('input[name="to"]');
+  const note = root.querySelector<HTMLElement>('[data-role="dates-error"]');
+  if (!from || !to || !note) return () => {};
+  const update = () => {
+    const { error } = check(from.value, to.value);
+    to.setCustomValidity(error ?? "");
+    to.min = from.value;
+    note.textContent = error ?? "";
+    note.hidden = !error;
+    from.toggleAttribute("aria-invalid", Boolean(error));
+    to.toggleAttribute("aria-invalid", Boolean(error));
+  };
+  from.addEventListener("input", update);
+  to.addEventListener("input", update);
+  update();
+  return () => {
+    from.removeEventListener("input", update);
+    to.removeEventListener("input", update);
+  };
 }
