@@ -54,7 +54,7 @@ export default function FuelPriceTable({
           саму читальну ширину, що й абзац над нею: 840 → `measure="read"`. */}
       <Block as="div" measure="read" className={`mt-4 overflow-x-auto ${READ_CENTERED}`}>
         <table className="w-full min-w-[420px] border-collapse text-sm">
-          <caption className="sr-only">
+          <caption className={`sr-only ${READ_CENTERED}`}>
             Diesel and petrol prices per litre in the 27 EU member states
           </caption>
           <thead>

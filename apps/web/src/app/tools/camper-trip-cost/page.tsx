@@ -7,7 +7,7 @@ import { ListIcon, MapIcon } from '@/components/tool-icons';
 import { FUEL, isStale, longDate, ranked } from '@/lib/fuel';
 import { abs, jsonLdProps } from '@/lib/jsonld';
 import { alternatesFor } from '@/lib/i18n';
-import { Block } from '@/components/layout';
+import { Block, READ_CENTERED } from '@/components/layout';
 import { ProviderNotice } from '@/components/provider-notice';
 
 // CAMP-55 — "how much does a camper trip cost".
@@ -105,16 +105,16 @@ export default function TripCostPage() {
         })}
       />
 
-      <h1 className="text-3xl leading-tight md:text-[42px]">
+      <h1 className={`text-3xl leading-tight md:text-[42px] ${READ_CENTERED}`}>
         What does a camper trip cost?
       </h1>
-      <Block as="p" measure="read" className="mt-4 text-ink-2">
+      <Block as="p" measure="read" className={`mt-4 text-ink-2 ${READ_CENTERED}`}>
         Fuel is the part of a camper budget that moves, and it is the part
         anyone can look up: the European Commission publishes consumer prices
         for every EU country every Thursday. This calculator uses those,
         dated, for the week of {longDate(FUEL.bulletinDate)}.
       </Block>
-      <Block as="p" measure="read" className="mt-3 text-ink-2">
+      <Block as="p" measure="read" className={`mt-3 text-ink-2 ${READ_CENTERED}`}>
         What it does not do is guess at the rest.{' '}
         <strong className="text-ink">We hold no campsite prices</strong> — this
         site links to operators instead of mirroring their rates — so the pitch
@@ -132,7 +132,7 @@ export default function TripCostPage() {
           as="p"
           measure="read"
           data-testid="stale-fuel"
-          className="mt-6 rounded-card border border-amber bg-surface-2 p-4 text-ink"
+          className={`mt-6 rounded-card border border-amber bg-surface-2 p-4 text-ink ${READ_CENTERED}`}
         >
           <strong>These prices are out of date.</strong> They are from{' '}
           {longDate(FUEL.bulletinDate)}, and the European Commission has
@@ -140,7 +140,7 @@ export default function TripCostPage() {
           historical until this page is refreshed.
         </Block>
       )}
-      <ProviderNotice />
+      <ProviderNotice className={`mt-4 ${READ_CENTERED}`} />
 
       <TripCostCalculator />
 
@@ -156,9 +156,10 @@ export default function TripCostPage() {
           FAQPage — відповідь має бути НА СТОРІНЦІ, — і саме тому ми не
           беремо розкривач, який домальовує текст після кліку. */}
       <section className="mt-12" aria-labelledby="faq-heading">
-        <h2 id="faq-heading" className="text-2xl text-heading">
+        <h2 id="faq-heading" className={`text-2xl text-heading ${READ_CENTERED}`}>
           Questions we can actually answer
         </h2>
+        <div className={READ_CENTERED}>
         <Faq
           testId="trip-cost-faq"
           items={questions.map((f) => ({
@@ -167,6 +168,7 @@ export default function TripCostPage() {
             answer: f.a,
           }))}
         />
+        </div>
       </section>
 
       <nav className="mt-10" aria-label="Where to go next">

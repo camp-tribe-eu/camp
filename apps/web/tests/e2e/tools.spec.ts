@@ -694,3 +694,46 @@ test.describe("CAMP-442/35 — Share у списку спорядження", ()
     expect(got.shared[0].url).toContain("/tools/camper-packing-list?");
   });
 });
+
+test("CAMP-442/35 — share відхилено (NotAllowedError): падаємо на копіювання, не мовчимо", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __copied: string[] };
+    w.__copied = [];
+    Object.defineProperty(navigator, "share", {
+      value: async () => {
+        throw new DOMException("denied", "NotAllowedError");
+      },
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (t: string) => void w.__copied.push(t) },
+      configurable: true,
+    });
+  });
+  await page.goto("/tools/camper-packing-list");
+  await page.getByTestId("packing-share").click();
+  await expect(page.getByRole("button", { name: "List copied" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.length)).toBe(1);
+});
+
+test("CAMP-442/35 — AbortError (закрив вікно) нічого не копіює", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __copied: string[] };
+    w.__copied = [];
+    Object.defineProperty(navigator, "share", {
+      value: async () => {
+        throw new DOMException("closed", "AbortError");
+      },
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (t: string) => void w.__copied.push(t) },
+      configurable: true,
+    });
+  });
+  await page.goto("/tools/camper-packing-list");
+  await page.getByTestId("packing-share").click();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole("button", { name: "List copied" })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.length)).toBe(0);
+});

@@ -211,8 +211,13 @@ export default function PackingListBuilder() {
         text: asText(groups),
         url: `${window.location.origin}${window.location.pathname}${toSearch(input, done, own)}`,
       });
-    } catch {
-      // Dismissing the share sheet rejects with AbortError; nothing to do.
+    } catch (err) {
+      // Dismissing the sheet rejects with AbortError: the reader chose
+      // nothing, so nothing happens. Any other failure (NotAllowedError,
+      // no share target) must not be silent — fall back to the copy.
+      if ((err as { name?: string } | null)?.name !== 'AbortError') {
+        await copy('text');
+      }
     }
   };
 

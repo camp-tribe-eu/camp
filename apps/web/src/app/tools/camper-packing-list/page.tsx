@@ -4,7 +4,7 @@ import { CalculatorIcon } from '@/components/tool-icons';
 import PackingListBuilder from '@/components/packing-list-builder';
 import { abs, jsonLdProps } from '@/lib/jsonld';
 import { alternatesFor } from '@/lib/i18n';
-import { Block } from '@/components/layout';
+import { Block, READ_CENTERED } from '@/components/layout';
 
 // CAMP-55 — the packing list.
 //
@@ -39,10 +39,10 @@ export default function PackingListPage() {
         })}
       />
 
-      <h1 className="text-3xl leading-tight md:text-[42px]">
+      <h1 className={`text-3xl leading-tight md:text-[42px] ${READ_CENTERED}`}>
         Camper packing list
       </h1>
-      <Block as="p" measure="read" className="mt-4 text-ink-2">
+      <Block as="p" measure="read" className={`mt-4 text-ink-2 ${READ_CENTERED}`}>
         Answer four things and the list adjusts: a tent needs a mallet and
         sleeping mats, a motorhome needs levelling ramps and a water hose, and
         a pitch with electricity needs a cable rather than a power bank. Tick
@@ -50,7 +50,7 @@ export default function PackingListPage() {
         is actually loading the van.
       </Block>
 
-      <Block as="section" measure="read" className="mt-6 rounded-card border border-line-2 bg-surface-2 p-4">
+      <Block as="section" measure="read" className={`mt-6 rounded-card border border-line-2 bg-surface-2 p-4 ${READ_CENTERED}`}>
         <h2 className="text-sm uppercase tracking-[0.08em] text-ink-2">
           What is not on this list
         </h2>
