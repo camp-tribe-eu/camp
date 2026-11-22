@@ -759,7 +759,7 @@ test.describe('fuel estimate', () => {
     await page.getByLabel('Consumption, L/100 km').fill('11,5');
     await f.submit.click();
     const cost = page.getByTestId('fuel-cost');
-    await expect(cost).toContainText('About €');
+    await expect(cost).toContainText('At least €');
     await expect(cost).toContainText('in a straight line');
     await expect(cost).toContainText('Weekly Oil Bulletin');
 

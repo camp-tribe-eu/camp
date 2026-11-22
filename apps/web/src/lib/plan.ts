@@ -73,7 +73,7 @@ export interface ViaDraft {
 }
 
 /** Пальне, для якого є ціна в бюлетені Комісії (`lib/fuel.ts`). LPG немає в даних, тож його тут немає. */
-export const FUEL_TYPES = ['diesel', 'petrol'] as const;
+export const FUEL_TYPES = ["diesel", "petrol"] as const;
 export type PlanFuel = (typeof FUEL_TYPES)[number];
 
 export const VEHICLE_TYPES = ['motorhome', 'campervan', 'caravan', 'tent'] as const;
@@ -89,7 +89,7 @@ export interface VehicleDraft {
   weight: string;
   /** Літрів на 100 км — число людини. Порожнє — кошторису пального немає. */
   consumption: string;
-  fuel: '' | PlanFuel;
+  fuel: "" | PlanFuel;
 }
 
 /** Те, що людина ввела, — рядки як є. */
@@ -142,7 +142,7 @@ export function fieldOrder(draft: Pick<PlanDraft, 'via'>): PlanField[] {
 
 export type PlanErrors = Partial<Record<PlanField, string>>;
 
-export const EMPTY_VEHICLE: VehicleDraft = { type: '', height: '', length: '', weight: '', consumption: '', fuel: '' };
+export const EMPTY_VEHICLE: VehicleDraft = { type: '', height: '', length: '', weight: '', consumption: "", fuel: "" };
 
 export const EMPTY_DRAFT: PlanDraft = {
   from: '',
@@ -464,7 +464,7 @@ export function checkDraft(draft: PlanDraft): Checked {
             lengthM: sizes.length ?? null,
             weightT: sizes.weight ?? null,
             consumptionL100: cons.value,
-            fuel: draft.vehicle.fuel === '' ? null : draft.vehicle.fuel,
+            fuel: draft.vehicle.fuel === "" ? null : draft.vehicle.fuel,
           },
         },
       };
@@ -665,7 +665,7 @@ export type PlanAction =
   | { type: 'edit'; field: TextField; value: string }
   | { type: 'pick'; field: 'from' | 'to' | ViaField; place: ChosenPlace }
   | { type: 'vehicle-type'; value: '' | VehicleType }
-  | { type: 'fuel-type'; value: '' | PlanFuel }
+  | { type: 'fuel-type'; value: "" | PlanFuel }
   | { type: 'round-trip'; value: boolean }
   | { type: 'add-via' }
   | { type: 'remove-via'; id: string }

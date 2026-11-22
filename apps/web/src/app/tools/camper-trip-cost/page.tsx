@@ -3,10 +3,11 @@ import Link from 'next/link';
 import TripCostCalculator from '@/components/trip-cost-calculator';
 import FuelPriceTable from '@/components/fuel-price-table';
 import Faq from '@/components/faq';
-import { FUEL, isStale, longDate, ranked } from '@/lib/fuel';
+import { FUEL, longDate, ranked } from '@/lib/fuel';
 import { abs, jsonLdProps } from '@/lib/jsonld';
 import { alternatesFor } from '@/lib/i18n';
 import { Block } from '@/components/layout';
+import { StaleFuelNotice } from '@/components/stale-fuel-notice';
 import { ProviderNotice } from '@/components/provider-notice';
 
 // CAMP-55 — "how much does a camper trip cost".
@@ -126,19 +127,7 @@ export default function TripCostPage() {
           bulletin has not been refreshed in three weeks the page says so
           in its own voice, above the numbers, instead of leaving the
           reader to do date arithmetic on a line of small print. */}
-      {isStale(new Date()) && (
-        <Block
-          as="p"
-          measure="read"
-          data-testid="stale-fuel"
-          className="mt-6 rounded-card border border-amber bg-surface-2 p-4 text-ink"
-        >
-          <strong>These prices are out of date.</strong> They are from{' '}
-          {longDate(FUEL.bulletinDate)}, and the European Commission has
-          published newer ones since. Treat the fuel figures below as
-          historical until this page is refreshed.
-        </Block>
-      )}
+      <StaleFuelNotice now={new Date()} />
       <ProviderNotice />
 
       <TripCostCalculator />

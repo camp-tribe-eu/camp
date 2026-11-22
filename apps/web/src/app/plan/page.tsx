@@ -62,9 +62,9 @@ export default function PlanPage() {
           про застарілі ціни пального (CAMP-55): та сама мова для «це
           працює не так, як можна подумати». */}
       <Block
-        measure="wide"
+        measure="read"
         data-testid="planner-status"
-        className="mt-6 rounded-card border border-amber bg-surface-2 p-4 text-ink"
+        className="mt-6 rounded-card xl:max-w-none border border-amber bg-surface-2 p-4 text-ink"
       >
         <div className="grid gap-4 xl:grid-cols-3">
           <p>

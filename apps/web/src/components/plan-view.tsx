@@ -26,6 +26,7 @@ import {
   type TripRequest,
   type VehicleType,
 } from '@/lib/plan';
+import { StaleFuelNotice } from '@/components/stale-fuel-notice';
 import { fuelAnswer } from '@/lib/plan-fuel';
 import { euros, longDate } from '@/lib/fuel';
 import type { SavedTrip } from '@/lib/plan-save';
@@ -1032,7 +1033,7 @@ function OutcomeBody({
 }
 
 /** Поїздка з одного перегону — так само, як до CAMP-456; з кількох — перегін за перегоном. */
-function FuelCost({ request, legs }: { request: TripRequest; legs: LegResult[] }) {
+function FuelCost({ request, legs, now }: { request: TripRequest; legs: LegResult[]; now: Date }) {
   const a = fuelAnswer(request, legs);
   if (a.status === 'not-asked') return null;
   const heading = <h3 className="mt-4 text-xs uppercase tracking-[0.08em] text-ink-2">Fuel for this distance</h3>;
@@ -1053,13 +1054,15 @@ function FuelCost({ request, legs }: { request: TripRequest; legs: LegResult[] }
   return (
     <div data-testid="fuel-cost">
       {heading}
+      <StaleFuelNotice now={now} />
+      {/* 🔴 «Щонайменше», і цілі євро ВГОРУ: пряма не довша за дорогу, тож це
+          нижня межа, а центи з неї були б хибною точністю. */}
       <p className="mt-2 text-ink">
-        <strong data-testid="fuel-cost-value">About {euros(e.cost)}</strong> in {e.fuel}: {e.litres.toLocaleString('en-GB')}{' '}
+        <strong data-testid="fuel-cost-value">At least {euros(Math.ceil(e.cost), 0)}</strong> in {e.fuel}: {e.litres.toLocaleString('en-GB')}{' '}
         litres over {distance(e.straightM)} {STRAIGHT_LINE}, at {euros(e.pricePerLitre, 3)} a litre.
       </p>
       <p className="mt-1 text-sm text-ink-2">
-        Price: {e.priceFrom}, European Commission Weekly Oil Bulletin of {longDate(e.bulletinDate)}. The
-        distance is a straight line, so the road is longer and the real cost will be higher.{' '}
+        Price: {e.priceFrom}, European Commission Weekly Oil Bulletin of {longDate(e.bulletinDate)}.{' '}
         <Link className="underline" href="/tools/camper-trip-cost">
           Trip cost calculator
         </Link>
@@ -1068,7 +1071,7 @@ function FuelCost({ request, legs }: { request: TripRequest; legs: LegResult[] }
   );
 }
 
-function TripBody({ request, legs }: { request: TripRequest; legs: LegResult[] }) {
+function TripBody({ request, legs, now }: { request: TripRequest; legs: LegResult[]; now: Date }) {
   const multi = legs.length > 1;
   const plans = legs.flatMap((l) => (l.outcome.status === 'planned' ? [l.outcome.plan] : []));
   const nights = plans.reduce((s, p) => s + p.days.filter((d) => d.night).length, 0);
@@ -1113,7 +1116,7 @@ function TripBody({ request, legs }: { request: TripRequest; legs: LegResult[] }
         </div>
       )}
       {plans.length > 0 && <HowChosen plan={plans[0]} multi={multi} />}
-      <FuelCost request={request} legs={legs} />
+      <FuelCost request={request} legs={legs} now={now} />
       {/* Що запитано, друкується, коли планувальник ВІДПОВІВ (план чи відмова).
           Коли він мовчить чи ліміт вичерпано, форма поруч і так тримає все. */}
       {legs.some((l) => l.outcome.status !== 'failed' && l.outcome.status !== 'throttled') && (
@@ -1132,7 +1135,7 @@ function TripBody({ request, legs }: { request: TripRequest; legs: LegResult[] }
   );
 }
 
-function RunBody({ run }: { run: PlanRun }) {
+function RunBody({ run, now }: { run: PlanRun; now: Date }) {
   switch (run.phase) {
     case 'idle':
       return (
@@ -1145,11 +1148,11 @@ function RunBody({ run }: { run: PlanRun }) {
     case 'pending':
       return <p>Asking the planner…</p>;
     case 'done':
-      return <TripBody request={run.request} legs={run.legs} />;
+      return <TripBody request={run.request} legs={run.legs} now={now} />;
   }
 }
 
-export function PlanOutcomePanel({ run }: { run: PlanRun }) {
+export function PlanOutcomePanel({ run, now = new Date() }: { run: PlanRun; now?: Date }) {
   return (
     <aside
       aria-labelledby="plan-result-heading"
@@ -1163,7 +1166,7 @@ export function PlanOutcomePanel({ run }: { run: PlanRun }) {
           яку бачив у документі раніше. Створена разом із відповіддю, вона
           змовчала б. */}
       <div aria-live="polite" data-testid="plan-result" className="mt-4 text-ink-2">
-        <RunBody run={run} />
+        <RunBody run={run} now={now} />
       </div>
     </aside>
   );
