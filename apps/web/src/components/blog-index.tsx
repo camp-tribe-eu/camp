@@ -27,7 +27,7 @@ export function blogPagePath(n: number): string {
 
 /** Адреса сторінки тегу (CAMP-445/5). */
 export function blogTagPath(slug: string): string {
-  return `${BLOG_PATH}/tag/${slug}`;
+  return `${BLOG_PATH}/tag/${encodeURIComponent(slug)}`;
 }
 
 export default function BlogIndexView({
@@ -94,9 +94,11 @@ export default function BlogIndexView({
           на сторінці блогу демо-стору: сторінка відкривається назвою, а не
           рядком над картками. Опис під ним — та сама центрована колонка. */}
       <h1 className="mt-4 text-center text-4xl leading-tight md:text-[56px]">
-        {BLOG_TITLE}
+        {active ? `Posts tagged ${active.label}` : BLOG_TITLE}
       </h1>
-      <Block as="p" measure="narrow" className="mt-4 text-center text-ink-2">{BLOG_DESCRIPTION}</Block>
+      {!active && (
+        <Block as="p" measure="narrow" className="mt-4 text-center text-ink-2">{BLOG_DESCRIPTION}</Block>
+      )}
 
       {/* CAMP-445/5: фільтр за тегом — справжні посилання (працює без JS,
           краулер їх бачить). Пілюлі виводяться з дописів, тож тег без
