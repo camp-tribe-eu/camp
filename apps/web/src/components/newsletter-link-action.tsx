@@ -9,6 +9,7 @@ import {
   sendLinkAction,
   tokenFrom,
   type LinkAction,
+  LINK_COPY as COPY,
   type LinkOutcome,
 } from "@/lib/newsletter-form";
 
@@ -26,25 +27,6 @@ import {
 // пам'яті сторінки й нікуди не логується; сторінка віддається з
 // `Referrer-Policy: no-referrer`.
 
-const COPY: Record<LinkAction, { title: string; sentence: string; button: string }> = {
-  confirm: {
-    title: "Confirm your subscription",
-    sentence:
-      "Press the button to confirm that CampTribe may send you occasional news at the address this letter was sent to. Until you do, you are not subscribed.",
-    button: "Confirm my subscription",
-  },
-  unsubscribe: {
-    title: "Unsubscribe",
-    sentence:
-      "Press the button to stop CampTribe letters to the address this letter was sent to.",
-    button: "Unsubscribe",
-  },
-};
-
-export const LINK_TITLES: Record<LinkAction, string> = {
-  confirm: COPY.confirm.title,
-  unsubscribe: COPY.unsubscribe.title,
-};
 
 const FAILURE: Record<Exclude<LinkOutcome, "done" | "invalid">, string> = {
   throttled: "Enough requests from this connection for now. Please try again in a few minutes.",

@@ -174,3 +174,26 @@ export async function sendLinkAction(
     return "failed";
   }
 }
+
+// 🔴 Тексти сторінок за посиланням із листа живуть ТУТ, а не в клієнтському
+// компоненті: експорт із модуля "use client" на сервері — це посилання-заглушка,
+// а не рядок, і <title> та хлібні крихти виходили порожніми (22.11.2026).
+export const LINK_COPY: Record<LinkAction, { title: string; sentence: string; button: string }> = {
+  confirm: {
+    title: "Confirm your subscription",
+    sentence:
+      "Press the button to confirm that CampTribe may send you occasional news at the address this letter was sent to. Until you do, you are not subscribed.",
+    button: "Confirm my subscription",
+  },
+  unsubscribe: {
+    title: "Unsubscribe",
+    sentence:
+      "Press the button to stop CampTribe letters to the address this letter was sent to.",
+    button: "Unsubscribe",
+  },
+};
+
+export const LINK_TITLES: Record<LinkAction, string> = {
+  confirm: LINK_COPY.confirm.title,
+  unsubscribe: LINK_COPY.unsubscribe.title,
+};

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AccountPage } from "@/components/account-page";
-import NewsletterLinkAction, { LINK_TITLES } from "@/components/newsletter-link-action";
+import NewsletterLinkAction from "@/components/newsletter-link-action";
+import { LINK_TITLES } from "@/lib/newsletter-form";
 
 // CAMP-441/7 — сюди веде посилання з листа підписки.
 //
