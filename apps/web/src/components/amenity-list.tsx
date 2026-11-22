@@ -114,6 +114,7 @@ const AMENITY_CSS = `
 .ct-amen__icon{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--color-heading)}
 .ct-amen__icon svg{width:100%;height:100%}
 .ct-amen__label{flex:1 1 auto;min-width:0}
+.ct-amen__desc{display:block;font-size:.8125rem;line-height:1.4;color:var(--color-ink-2)}
 .ct-amen__state{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:.875rem}
 .ct-amen__state svg{width:14px;height:14px;flex:none}
 .ct-amen__trust{color:var(--color-ink-2);font-size:.75rem}
@@ -125,12 +126,15 @@ const AMENITY_CSS = `
 export default function AmenityList({
   keys,
   labels,
+  descriptions,
   values,
   trust,
   testId,
 }: {
   keys: readonly AmenityKey[];
   labels: Readonly<Record<AmenityKey, string>>;
+  /** CAMP-441 (65): one line per type, `AMENITY_DESCRIPTION`. */
+  descriptions: Readonly<Record<AmenityKey, string>>;
   values: Readonly<Record<AmenityKey, AmenityValue>>;
   /**
    * 🔴 CAMP-521: REQUIRED, one status per key. "Yes" is the fact; this is
@@ -160,7 +164,10 @@ export default function AmenityList({
                 className={`ct-amen__item ct-amen__item--${value}`}
               >
                 <span className="ct-amen__icon">{AMENITY_ICONS[key]}</span>
-                <span className="ct-amen__label">{labels[key]}</span>
+                <span className="ct-amen__label">
+                  {labels[key]}{" "}
+                  <span className="ct-amen__desc">{descriptions[key]}</span>
+                </span>
                 <span className="ct-amen__state">
                   {STATE_ICON[value]}
                   {/* 🔴 «Not recorded» — це вже і стан, і статус: одне

@@ -220,6 +220,26 @@ export const AMENITY_LABEL: Record<AmenityKey, string> = {
   wheelchairFull: 'Step-free wheelchair access',
 };
 
+/**
+ * CAMP-441 (65): one plain line per facility type, for the Facilities list
+ * of the campsite page. The one place this text lives; `Record<AmenityKey,…>`
+ * means a new amenity does not compile until it has a line. Each line says
+ * what the facility IS, never that this campsite has it — that is the
+ * Yes / No / Not recorded beside it.
+ */
+export const AMENITY_DESCRIPTION: Record<AmenityKey, string> = {
+  electricity: 'Mains hook-up for caravans, motorhomes or tents.',
+  water: 'Drinking water tap on site.',
+  shower: 'Shower facilities for guests.',
+  toilets: 'Toilet block or toilets on site.',
+  greyWater: 'A place to empty waste water from a caravan or motorhome.',
+  laundry: 'Washing machines or a laundry room.',
+  dogFriendly: 'Dogs are allowed on the site.',
+  wifi: 'Wi-Fi available on site.',
+  wheelchair: 'Accessible to wheelchair users, fully or in part.',
+  wheelchairFull: 'Fully step-free for wheelchair users.',
+};
+
 /** Short labels — the chips on listing cards, where space is the constraint. */
 export const AMENITY_LABEL_SHORT: Record<AmenityKey, string> = {
   electricity: 'Electricity',

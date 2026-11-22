@@ -27,7 +27,7 @@ import { formatOvernightDay } from './overnight';
 // 🔴 THE FAQ ASKS ONLY WHAT OUR DATA ANSWERS. A question whose answer
 // would need data we do not hold — when the season opens, what a night
 // costs, whether wild camping is legal — is not asked. A region with one
-// answer prints one question; three is the ceiling, not the norm. No
+// answer prints one question; five is the ceiling, not the norm. No
 // percentages, and every block carries the day its figures were read —
 // the two rules of OvernightCoverage (CAMP-255).
 
@@ -57,7 +57,7 @@ export interface HubTile {
 }
 
 export interface HubFaqItem {
-  key: 'free' | 'overnight' | 'electricity';
+  key: 'free' | 'overnight' | 'electricity' | 'count' | 'price';
   question: string;
   answer: string;
 }
@@ -242,7 +242,7 @@ export function countedAsOf(readAt: string | null): string | null {
 
 /**
  * The questions a region page may ask, each one answered from this
- * region's own counts. In reading order; at most three; often one.
+ * region's own counts. In reading order; at most five; often fewer.
  */
 export function regionFaq(r: HubRegionStats): HubFaqItem[] {
   if (r.spots === 0) return [];
@@ -308,6 +308,29 @@ export function regionFaq(r: HubRegionStats): HubFaqItem[] {
         (unknown > 0
           ? ` The other ${n(unknown)} ${unknown === 1 ? 'site has' : 'sites have'} no record either way.`
           : '') +
+        tail,
+    });
+  }
+
+  // CAMP-441 (60): two more questions, each answered by a field that is
+  // really there. `count` rests on `spots`, recorded for every row, so it
+  // is always asked. `price` goes through the same fill gate as the price
+  // tile and needs a lowest rate, which the country roll-up does not carry
+  // (`minEur: null`) — so a country page does not ask it. No season
+  // question: the base holds no season at all.
+  out.push({
+    key: 'count',
+    question: `How many campsites are listed in ${r.region}?`,
+    answer: `Our listings hold ${n(r.spots)} ${r.spots === 1 ? 'site' : 'sites'} in ${r.region}.` + tail,
+  });
+
+  if (r.price.minEur !== null && enoughRecorded(r.price.known, r.spots)) {
+    out.push({
+      key: 'price',
+      question: `How much does a night cost at campsites in ${r.region}?`,
+      answer:
+        `A dated overnight rate is recorded for ${n(r.price.known)} of the ${sites}; the lowest is ${formatEur(r.price.minEur)} a night. ` +
+        `For the rest we do not know the price.` +
         tail,
     });
   }

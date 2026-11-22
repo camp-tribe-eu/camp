@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import AmenityList from '@/components/amenity-list';
 import {
+  AMENITY_DESCRIPTION,
   AMENITY_KEYS,
   AMENITY_LABEL,
   type AmenityKey,
@@ -30,6 +31,7 @@ const render = (values: Record<AmenityKey, AmenityValue>) =>
   renderComponent(AmenityList, {
     keys: AMENITY_KEYS,
     labels: AMENITY_LABEL,
+    descriptions: AMENITY_DESCRIPTION,
     values,
     // CAMP-521: статус походження — те, що дає сторінка для імпортованого
     // запису; що саме тут друкується, читає `trust-status.spec.tsx`.
@@ -120,6 +122,7 @@ test('🔴 порожній перелік не малює рамки', () => {
     rendersNothing(AmenityList, {
       keys: [],
       labels: AMENITY_LABEL,
+      descriptions: AMENITY_DESCRIPTION,
       trust: {} as Record<AmenityKey, 'imported'>,
       values: all('unknown'),
     }),
@@ -134,4 +137,23 @@ test('🔴 порядок ключів лишається той, що в `AMENI
     (m) => m[1],
   );
   expect(order).toEqual([...AMENITY_KEYS]);
+});
+
+/**
+ * CAMP-441 (65): every facility row carries one line saying what the
+ * facility is. Read off the rendered HTML, per row, for every key the
+ * data can hold (`AMENITY_KEYS` is what the campsite page walks) — not
+ * off the map, which could be complete while the row stays bare.
+ */
+test('🔴 кожна зручність у відданому HTML має опис, і «Yes · Imported» лишилось', () => {
+  const html = render(all('yes'));
+  const rows = [...html.matchAll(/<li[^>]*data-amenity="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  expect(rows.length).toBe(AMENITY_KEYS.length);
+  for (const [, key, body] of rows) {
+    const desc = body.match(/<span class="ct-amen__desc">([^<]+)<\/span>/)?.[1] ?? '';
+    expect(desc.length, `зручність ${key} без опису у відданому HTML`).toBeGreaterThan(10);
+    expect(desc.length, `опис ${key} задовгий для одного рядка`).toBeLessThan(80);
+  }
+  expect(new Set(rows.map((r) => r[2].match(/ct-amen__desc">([^<]+)</)?.[1])).size).toBe(AMENITY_KEYS.length);
+  expect(visibleText(html)).toMatch(/Yes\s*·\s*Imported/);
 });
