@@ -1,5 +1,6 @@
 import { pagePhoto } from "@/lib/page-photos";
 import type { Metadata } from "next";
+import TestViewNotice from "@/components/test-view-notice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/button";
@@ -133,6 +134,7 @@ export default async function RentalCountryPage({
 
   return (
     <main className="mx-auto max-w-wrap px-4 pb-12 pt-4 xl:px-6">
+      <TestViewNotice />
       <script
         {...jsonLdProps(
           breadcrumbList([

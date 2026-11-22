@@ -174,7 +174,9 @@ test.describe("сингл провайдера за зразком сторін�
     expect(fleet[0]).toContain('data-testid="vehicle-type"');
     // назва типу словами, не слагом
     expect(fleet[0]).toContain("Low-profile motorhome");
-    expect(fleet[0]).not.toContain("lowprofile");
+    // CAMP-444: слаг тепер живе в `data-camper-icon` і в адресі — читач
+    // його не бачить; перевіряємо ВИДИМИЙ текст, а не атрибути.
+    expect(fleet[0].replace(/<[^>]*>/g, " ")).not.toContain("lowprofile");
     // дослівні слова прокатника
     expect(fleet[0]).toContain("Car type: Semi-integrated");
     // і ДВІ різні дати в одному рядку

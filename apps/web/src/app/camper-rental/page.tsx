@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import TestViewNotice from "@/components/test-view-notice";
 import Faq, { type FaqItem } from "@/components/faq";
 import { Flag } from "@/components/flag";
 import { LayeredBanner } from "@/components/layered-banner";
@@ -172,6 +173,7 @@ export default async function CamperRentalHub() {
 
   return (
     <main className="mx-auto max-w-wrap px-4 pb-12 pt-4 xl:px-6">
+      <TestViewNotice />
       <script
         {...jsonLdProps({
           "@context": "https://schema.org",

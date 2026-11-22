@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import TestViewNotice from "@/components/test-view-notice";
 import { LayeredBanner } from "@/components/layered-banner";
 import { Block } from "@/components/layout";
 import ProviderCatalogue from "@/components/provider-catalogue";
@@ -6,6 +7,7 @@ import { RentalStories } from "@/components/rental-blocks";
 import { collectionGraph, jsonLdProps } from "@/lib/jsonld";
 import { pageContent } from "@/lib/page-content";
 import { claimSlots, withButton } from "@/lib/slots";
+import { listModels } from "@/lib/rental-models";
 import { listCamperTypes, listProviders } from "@/lib/rental-providers";
 
 // CAMP-427 — сторінка вибору провайдера. CAMP-461 — вона ж як вітрина.
@@ -37,10 +39,11 @@ export const metadata: Metadata = {
 export default async function ProvidersPage() {
   // 🔴 CAMP-371. Таксономія типів іде поруч із компаніями, і теж у збірці:
   // пʼять типів з бази, не константа в коді.
-  const [all, types, page] = await Promise.all([
+  const [all, types, page, models] = await Promise.all([
     listProviders(),
     listCamperTypes(),
     pageContent("camper-rental-providers"),
+    listModels(),
   ]);
   if (!page) throw new Error("camper-rental-providers: the page is missing from the CMS");
   const slots = claimSlots(page.sections, SLOTS, "camper-rental-providers");
@@ -49,6 +52,7 @@ export default async function ProvidersPage() {
 
   return (
     <main className="mx-auto max-w-wrap px-4 pb-12 pt-4 xl:px-6">
+      <TestViewNotice />
       {/* 🔴 Структуровані дані на КОЖНІЙ сторінці — вимога сторожа
           `check-structured-data`, і він спіймав цю сторінку порожньою.
           CollectionPage зі списком компаній описує рівно те, чим сторінка
@@ -98,7 +102,7 @@ export default async function ProvidersPage() {
         <p className="mt-8">The catalogue is not filled in yet.</p>
       ) : (
         <div className="mt-8">
-          <ProviderCatalogue all={all} types={types} />
+          <ProviderCatalogue all={all} types={types} models={models} />
         </div>
       )}
 
