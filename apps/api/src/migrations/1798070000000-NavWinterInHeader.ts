@@ -9,11 +9,18 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * групи першою колонкою, а країни — наступною (`lib/nav-groups.ts`).
  *
  * ТІЛЬКИ ДОДАЄ: жоден наявний рядок не змінюється й не видаляється.
- * Ідемпотентно (повтор не дає дубля); `down()` прибирає рівно цей рядок за
- * трійкою (location, href, батько) разом з його перекладом.
+ * Ідемпотентно (повтор не дає дубля).
+ *
+ * 🔴 `down()` ПРИБИРАЄ ЛИШЕ РЯДОК, ЯКИЙ ВСТАВИЛА `up()`. Колонки-мітки в
+ * таблиці немає, тож мітка — `sort = 1798070`: число власне цієї міграції,
+ * яке власник у CMS не поставить. Якщо `up()` знайшла вже наявний пункт
+ * (його завів власник), цей рядок має інший `sort`, і `down()` його не
+ * зачепить.
  */
-export class NavWinterInHeader1798060000000 implements MigrationInterface {
-  name = 'NavWinterInHeader1798060000000';
+export const WINTER_HEADER_SORT = 1798070;
+
+export class NavWinterInHeader1798070000000 implements MigrationInterface {
+  name = 'NavWinterInHeader1798070000000';
 
   private readonly href = '/camping/winter';
 
@@ -36,15 +43,10 @@ export class NavWinterInHeader1798060000000 implements MigrationInterface {
     )) as Array<{ id: string }>;
     if (seen.length > 0) return;
 
-    const next = (await q.query(
-      `SELECT coalesce(max(sort), -1) + 1 AS sort FROM navigation
-        WHERE location = 'header' AND parent_id = $1`,
-      [parent[0].id],
-    )) as Array<{ sort: number }>;
     const row = (await q.query(
       `INSERT INTO navigation (location, sort, href, parent_id, visible)
        VALUES ('header', $1, $2, $3, true) RETURNING id`,
-      [next[0].sort, this.href, parent[0].id],
+      [WINTER_HEADER_SORT, this.href, parent[0].id],
     )) as Array<{ id: string }>;
     await q.query(
       `INSERT INTO navigation_translations (navigation_id, language_code, label)
@@ -58,16 +60,16 @@ export class NavWinterInHeader1798060000000 implements MigrationInterface {
       `DELETE FROM navigation_translations WHERE navigation_id IN (
          SELECT c.id FROM navigation c
            JOIN navigation p ON p.id = c.parent_id
-          WHERE c.location = 'header' AND c.href = $1
+          WHERE c.location = 'header' AND c.href = $1 AND c.sort = $2
             AND p.location = 'header' AND p.href = '/camping' AND p.parent_id IS NULL)`,
-      [this.href],
+      [this.href, WINTER_HEADER_SORT],
     );
     await q.query(
       `DELETE FROM navigation c USING navigation p
         WHERE p.id = c.parent_id
-          AND c.location = 'header' AND c.href = $1
+          AND c.location = 'header' AND c.href = $1 AND c.sort = $2
           AND p.location = 'header' AND p.href = '/camping' AND p.parent_id IS NULL`,
-      [this.href],
+      [this.href, WINTER_HEADER_SORT],
     );
   }
 }

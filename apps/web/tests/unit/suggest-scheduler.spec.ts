@@ -80,3 +80,10 @@ test.describe('🔴 підказки: debounce, мінімум літер, за�
     s.dispose();
   });
 });
+
+test('🔴 searchablePlaces: село/місто з API не проходить, кемпінг проходить', async () => {
+  const { searchablePlaces } = await import('@/lib/suggest-scheduler');
+  const p = (kind: string, name: string) =>
+    ({ kind, name, country: 'es', lat: 1, lon: 1, label: name }) as never;
+  expect(searchablePlaces([p('village', 'V'), p('city', 'C'), p('region', 'R'), p('campsite', 'K')]).map((x) => x.name)).toEqual(['K']);
+});

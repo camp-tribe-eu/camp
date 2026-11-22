@@ -1,5 +1,5 @@
 import { DataSource, type QueryRunner } from 'typeorm';
-import { NavWinterInHeader1798060000000 } from '../migrations/1798060000000-NavWinterInHeader';
+import { NavWinterInHeader1798070000000 } from '../migrations/1798070000000-NavWinterInHeader';
 
 /**
  * CAMP-441/2: /camping/winter in the HEADER. Real table, transaction rolled
@@ -10,7 +10,7 @@ import { NavWinterInHeader1798060000000 } from '../migrations/1798060000000-NavW
 describe('NavWinterInHeader', () => {
   let ds: DataSource;
   let qr: QueryRunner;
-  const m = new NavWinterInHeader1798060000000();
+  const m = new NavWinterInHeader1798070000000();
 
   beforeAll(async () => {
     ds = new DataSource({
@@ -35,9 +35,11 @@ describe('NavWinterInHeader', () => {
     await qr.release();
   });
 
-  const inHeader = async (): Promise<Array<{ label: string }>> =>
+  const inHeader = async (): Promise<
+    Array<{ label: string; visible: boolean; location: string }>
+  > =>
     qr.query(
-      `SELECT t.label FROM navigation n
+      `SELECT t.label, n.visible, n.location FROM navigation n
          JOIN navigation p ON p.id = n.parent_id
          LEFT JOIN navigation_translations t ON t.navigation_id = n.id AND t.language_code = 'en'
         WHERE n.location = 'header' AND n.href = '/camping/winter'
@@ -53,7 +55,9 @@ describe('NavWinterInHeader', () => {
     await m.down(qr);
     expect(await inHeader()).toEqual([]);
     await m.up(qr);
-    expect(await inHeader()).toEqual([{ label: 'Winter camping' }]);
+    expect(await inHeader()).toEqual([
+      { label: 'Winter camping', visible: true, location: 'header' },
+    ]);
   });
 
   it('🔴 a second up() adds nothing', async () => {
@@ -91,5 +95,21 @@ describe('NavWinterInHeader', () => {
     await m.down(qr);
     expect(await inHeader()).toEqual([]);
     expect(await footer()).toEqual([{ id: fc.id }]);
+  });
+
+  it('🔴 down() leaves an owner-made header row alone (up() found it, did not insert it)', async () => {
+    const [p] = (await qr.query(
+      `SELECT id FROM navigation WHERE location = 'header' AND href = '/camping' AND parent_id IS NULL`,
+    )) as Array<{ id: string }>;
+    await m.down(qr);
+    await qr.query(
+      `INSERT INTO navigation (location, sort, href, parent_id, visible)
+       VALUES ('header', 0, '/camping/winter', $1, true)`,
+      [p.id],
+    );
+    await m.up(qr);
+    await m.down(qr);
+    // down() must not have deleted the owner's row.
+    expect((await inHeader()).length).toBe(1);
   });
 });

@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { countryName } from '@/lib/api';
 import { suggestPlaces } from '@/lib/place-source';
 import type { ChosenPlace } from '@/lib/plan';
-import { createSuggester } from '@/lib/suggest-scheduler';
+import { createSuggester, searchablePlaces } from '@/lib/suggest-scheduler';
 
 // CAMP-441/15 — поле пошуку головної з підказками: «Ant» → Antwerpen,
 // Antibes, … Поле лишається звичайним `type=search` у формі `GET /search`:
@@ -34,14 +34,13 @@ export function HomeSearchInput({
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const statusId = useId();
 
   const suggester = useMemo(
     () =>
       createSuggester(
         (q, signal) => suggestPlaces(q, signal),
         (_q, outcome) => {
-          setPlaces(outcome?.status === 'found' ? outcome.places : []);
+          setPlaces(outcome?.status === 'found' ? searchablePlaces(outcome.places) : []);
           setActive(-1);
         },
       ),
@@ -75,12 +74,14 @@ export function HomeSearchInput({
         aria-autocomplete="list"
         aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
         aria-labelledby={labelledBy}
-        aria-describedby={statusId}
         autoComplete="off"
         enterKeyHint="search"
         placeholder={placeholder}
         data-testid={testId}
         onChange={(e) => {
+          // Підсвічений рядок належить СТАРОМУ списку: Enter після дописаної
+          // літери має відправити набране, а не підказку, якої вже немає.
+          setActive(-1);
           setOpen(true);
           suggester.type(e.target.value);
         }}
@@ -98,7 +99,8 @@ export function HomeSearchInput({
           } else if (e.key === 'Enter' && showList && active >= 0) {
             e.preventDefault();
             choose(places[active]);
-          } else if (e.key === 'Escape' && open) {
+          } else if (e.key === 'Escape' && showList) {
+            // Лише коли список видно: інакше Escape — звичайна дія поля (очистити).
             e.preventDefault();
             setOpen(false);
           }
@@ -128,7 +130,7 @@ export function HomeSearchInput({
           ))}
         </ul>
       )}
-      <p id={statusId} aria-live="polite" className="sr-only">
+      <p aria-live="polite" className="sr-only">
         {showList ? `${places.length} ${places.length === 1 ? 'suggestion' : 'suggestions'}. Use the arrow keys to choose one.` : ''}
       </p>
     </div>

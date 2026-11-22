@@ -1,4 +1,5 @@
 import { MIN_LETTERS, type SuggestOutcome } from '@/lib/place-source';
+import type { ChosenPlace } from '@/lib/plan';
 
 // CAMP-441/15 — підказки в полі пошуку головної: КОЛИ питати сервер.
 //
@@ -52,4 +53,18 @@ export function createSuggester(
     },
     dispose: cancel,
   };
+}
+
+/**
+ * 🔴 ЩО З ПІДКАЗОК /search УМІЄ ЗНАЙТИ (CAMP-441/15, рецензія PR #674).
+ * `/places/suggest` віддає й міста, містечка, села (253 тис. населених
+ * пунктів), а `/search?q=` шукає за назвою кемпінгу, регіоном, країною й
+ * ОДНИМ найближчим містечком кемпінгу. Заміряно на camptribe_dev: з 1 730
+ * підказок 295 вели в порожній результат, 326 — на чужий кемпінг («Alcorcón»
+ * → Playa de Manchamar). Пошуку «кемпінги навколо точки» немає ні в
+ * `/search`, ні в `/map` (карта читає з адреси лише фільтри, не центр), тож
+ * з поля головної лишаються КЕМПІНГИ: їхня назва — те, що `/search` знаходить.
+ */
+export function searchablePlaces(places: ChosenPlace[]): ChosenPlace[] {
+  return places.filter((p) => p.kind === 'campsite');
 }
