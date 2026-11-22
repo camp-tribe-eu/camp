@@ -72,6 +72,10 @@ export interface ViaDraft {
   place: ChosenPlace | null;
 }
 
+/** Пальне, для якого є ціна в бюлетені Комісії (`lib/fuel.ts`). LPG немає в даних, тож його тут немає. */
+export const FUEL_TYPES = ['diesel', 'petrol'] as const;
+export type PlanFuel = (typeof FUEL_TYPES)[number];
+
 export const VEHICLE_TYPES = ['motorhome', 'campervan', 'caravan', 'tent'] as const;
 export type VehicleType = (typeof VEHICLE_TYPES)[number];
 
@@ -83,6 +87,9 @@ export interface VehicleDraft {
   length: string;
   /** Тонни, повна маса. */
   weight: string;
+  /** Літрів на 100 км — число людини. Порожнє — кошторису пального немає. */
+  consumption: string;
+  fuel: '' | PlanFuel;
 }
 
 /** Те, що людина ввела, — рядки як є. */
@@ -112,7 +119,7 @@ export interface PlanRequest {
 }
 
 export type ViaField = `via-${string}`;
-export type PlanField = 'from' | 'to' | 'days' | 'height' | 'length' | 'weight' | ViaField;
+export type PlanField = 'from' | 'to' | 'days' | 'height' | 'length' | 'weight' | 'consumption' | ViaField;
 
 export const viaField = (id: string): ViaField => `via-${id}`;
 
@@ -129,12 +136,13 @@ export function fieldOrder(draft: Pick<PlanDraft, 'via'>): PlanField[] {
     'height',
     'length',
     'weight',
+    'consumption',
   ];
 }
 
 export type PlanErrors = Partial<Record<PlanField, string>>;
 
-export const EMPTY_VEHICLE: VehicleDraft = { type: '', height: '', length: '', weight: '' };
+export const EMPTY_VEHICLE: VehicleDraft = { type: '', height: '', length: '', weight: '', consumption: '', fuel: '' };
 
 export const EMPTY_DRAFT: PlanDraft = {
   from: '',
@@ -198,6 +206,8 @@ export function placeLabel(
 export interface TripStop {
   label: string;
   point: PlanPoint;
+  /** ISO-код країни, лише в обраного з підказки місця: за координатами країни ми не вгадуємо. */
+  country?: string;
 }
 
 export interface LegRequest {
@@ -214,6 +224,9 @@ export interface VehicleValues {
   heightM: number | null;
   lengthM: number | null;
   weightT: number | null;
+  /** Літрів на 100 км, або `null`, коли людина не вказала: тоді кошторису пального немає. */
+  consumptionL100: number | null;
+  fuel: PlanFuel | null;
 }
 
 /** Те, що пройшло перевірку цілком. */
@@ -300,6 +313,22 @@ function checkSize(
   return { value: v };
 }
 
+/** Витрата пального, л/100 км. Межа відсікає друкарську помилку («1.2» замість «12»), як у калькуляторі поїздки (`VEHICLES`). */
+export const CONSUMPTION = { min: 1, max: 40 } as const;
+
+function checkConsumption(raw: string): { value: number | null; error?: string } {
+  const s = raw.trim();
+  if (s === '') return { value: null };
+  const v = Number(s.replace(',', '.'));
+  if (!/^\d+(?:[.,]\d+)?$/.test(s) || !Number.isFinite(v) || v < CONSUMPTION.min || v > CONSUMPTION.max) {
+    return {
+      error: `Consumption is a number of litres per 100 km between ${CONSUMPTION.min} and ${CONSUMPTION.max}, for example 11.5.`,
+      value: null,
+    };
+  }
+  return { value: v };
+}
+
 const WHERE: Record<'from' | 'to', string> = {
   from: 'where the trip starts',
   to: 'where the trip ends',
@@ -333,7 +362,10 @@ function checkStop(text: string, place: ChosenPlace | null, what: string): StopC
     };
   }
   if (place && place.label === text.trim()) {
-    return { ok: true, stop: { label: place.label, point: { lat: place.lat, lon: place.lon } } };
+    return {
+      ok: true,
+      stop: { label: place.label, point: { lat: place.lat, lon: place.lon }, country: place.country },
+    };
   }
   return {
     ok: false,
@@ -395,6 +427,9 @@ export function checkDraft(draft: PlanDraft): Checked {
     if (r.error) errors[f] = r.error;
   }
 
+  const cons = checkConsumption(draft.vehicle.consumption);
+  if (cons.error) errors.consumption = cons.error;
+
   if (draft.via.length > MAX_VIA) {
     // Недосяжно з екрана (кнопка вимикається), але чернетка може прийти з
     // посилання, і межа тримається тут, а не лише в кнопці.
@@ -428,6 +463,8 @@ export function checkDraft(draft: PlanDraft): Checked {
             heightM: sizes.height ?? null,
             lengthM: sizes.length ?? null,
             weightT: sizes.weight ?? null,
+            consumptionL100: cons.value,
+            fuel: draft.vehicle.fuel === '' ? null : draft.vehicle.fuel,
           },
         },
       };
@@ -622,12 +659,13 @@ export interface PlanState {
   run: PlanRun;
 }
 
-export type TextField = 'from' | 'to' | 'days' | 'height' | 'length' | 'weight' | ViaField;
+export type TextField = 'from' | 'to' | 'days' | 'height' | 'length' | 'weight' | 'consumption' | ViaField;
 
 export type PlanAction =
   | { type: 'edit'; field: TextField; value: string }
   | { type: 'pick'; field: 'from' | 'to' | ViaField; place: ChosenPlace }
   | { type: 'vehicle-type'; value: '' | VehicleType }
+  | { type: 'fuel-type'; value: '' | PlanFuel }
   | { type: 'round-trip'; value: boolean }
   | { type: 'add-via' }
   | { type: 'remove-via'; id: string }
@@ -686,7 +724,7 @@ export function planReducer(state: PlanState, action: PlanAction): PlanState {
         );
       }
       if (f === 'days') return changed(state, { ...d, days: action.value }, [f]);
-      if (f === 'height' || f === 'length' || f === 'weight') {
+      if (f === 'height' || f === 'length' || f === 'weight' || f === 'consumption') {
         return changed(state, { ...d, vehicle: { ...d.vehicle, [f]: action.value } }, [f]);
       }
       if (isVia(f)) {
@@ -714,6 +752,8 @@ export function planReducer(state: PlanState, action: PlanAction): PlanState {
     }
     case 'vehicle-type':
       return changed(state, { ...d, vehicle: { ...d.vehicle, type: action.value } }, []);
+    case 'fuel-type':
+      return changed(state, { ...d, vehicle: { ...d.vehicle, fuel: action.value } }, []);
     case 'round-trip':
       // Помилка днів («потрібно N днів») залежить від числа перегонів.
       return changed(state, { ...d, roundTrip: action.value }, ['days']);

@@ -731,7 +731,7 @@ test.describe('the select follows the theme', () => {
     expect(style.height).toBeGreaterThanOrEqual(56);
 
     const box = (await select.boundingBox())!;
-    const chevron = (await page.getByTestId('select-chevron').boundingBox())!;
+    const chevron = (await page.getByTestId('select-chevron').first().boundingBox())!; // first(): the vehicle select; the fuel select has its own
     // Шеврон у правій половині поля, не торкається краю (відступ ≥ 12px) і не лізе під текст.
     expect(chevron.x).toBeGreaterThan(box.x + box.width / 2);
     expect(box.x + box.width - (chevron.x + chevron.width)).toBeGreaterThanOrEqual(12);
@@ -739,6 +739,36 @@ test.describe('the select follows the theme', () => {
     await select.selectOption('caravan');
     const scroll = await select.evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
     expect(scroll.sw).toBeLessThanOrEqual(scroll.cw);
+  });
+});
+
+// ── Пальне (442/9) ────────────────────────────────────────────────────
+
+test.describe('fuel estimate', () => {
+  withApi('🔴 consumption + fuel type give a figure labelled as a straight line; the link carries both; blank consumption gives none', async ({ page }) => {
+    await stubApi(page);
+    const f = await open(page);
+    await f.from.fill(A);
+    await f.to.fill(C);
+    await f.days.fill('7');
+    await f.submit.click();
+    await expect(f.result).toContainText('Day 1');
+    await expect(page.getByTestId('fuel-cost')).toHaveCount(0);
+
+    await page.locator('#plan-fuel-type').selectOption('diesel');
+    await page.getByLabel('Consumption, L/100 km').fill('11,5');
+    await f.submit.click();
+    const cost = page.getByTestId('fuel-cost');
+    await expect(cost).toContainText('About €');
+    await expect(cost).toContainText('in a straight line');
+    await expect(cost).toContainText('Weekly Oil Bulletin');
+
+    await f.share.click();
+    const url = await f.shareUrl.inputValue();
+    await page.goto(url);
+    await expect(f.from).toBeEnabled();
+    await expect(page.locator('#plan-fuel-type')).toHaveValue('diesel');
+    await expect(page.getByLabel('Consumption, L/100 km')).toHaveValue('11,5');
   });
 });
 
@@ -755,7 +785,7 @@ test.describe('layout', () => {
     await f.submit.click();
     await expect(f.result).toContainText('Leg 2:');
     const sticky = page.getByTestId('plan-sticky');
-    const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+    const wide = (page.viewportSize()?.width ?? 0) >= 1200;
     const before = (await sticky.boundingBox())!;
     // Коліщатко — над результатом: над липкою формою воно спершу прокручує її саму.
     await f.result.hover();
@@ -773,6 +803,23 @@ test.describe('layout', () => {
     } else {
       await expect(sticky).not.toBeInViewport();
     }
+  });
+
+  // 442/16: нижче 1200 px (де шапка в бургері) форма не липне й стоїть над результатом.
+  test('🔴 at 1100 px the form does not stick and sits above the result', async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await open(page);
+    const sticky = page.getByTestId('plan-sticky');
+    expect(await sticky.evaluate((el) => getComputedStyle(el).position)).toBe('static');
+    const form = (await sticky.boundingBox())!;
+    const result = (await page.locator('aside').boundingBox())!;
+    expect(result.y).toBeGreaterThan(form.y + form.height - 1);
+  });
+
+  test('🔴 at 1200 px the form sticks', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await open(page);
+    expect(await page.getByTestId('plan-sticky').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
   });
 
   test('🔴 no sideways scrolling at the phone width with stops, a long name and errors on screen', async ({ page }) => {

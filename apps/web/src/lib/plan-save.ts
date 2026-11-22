@@ -1,10 +1,13 @@
 import {
   EMPTY_DRAFT,
+  EMPTY_VEHICLE,
+  FUEL_TYPES,
   MAX_VIA,
   parsePoint,
   VEHICLE_TYPES,
   type ChosenPlace,
   type PlaceKind,
+  type PlanFuel,
   type PlanDraft,
   type VehicleType,
 } from '@/lib/plan';
@@ -92,7 +95,7 @@ export function snapshotOf(draft: PlanDraft): Rec {
     via: draft.via.map((x) => ({ t: x.text, p: placeTo(x.place) })),
     d: draft.days,
     rt: draft.roundTrip,
-    ve: [draft.vehicle.type, draft.vehicle.height, draft.vehicle.length, draft.vehicle.weight],
+    ve: [draft.vehicle.type, draft.vehicle.height, draft.vehicle.length, draft.vehicle.weight, draft.vehicle.consumption, draft.vehicle.fuel],
   };
 }
 
@@ -117,8 +120,13 @@ export function draftFromUnknown(raw: unknown): PlanDraft | null {
     via.push({ id: String(i + 1), text: t, place: x.p == null ? null : placeFrom(x.p) });
   }
   if (typeof raw.rt !== 'boolean') return null;
-  if (!Array.isArray(raw.ve) || raw.ve.length !== 4) return null;
-  const [type, height, length, weight] = raw.ve as unknown[];
+  // Чотири елементи — посилання й записи до кошторису пального: вони й далі відкриваються.
+  if (!Array.isArray(raw.ve) || (raw.ve.length !== 4 && raw.ve.length !== 6)) return null;
+  const [type, height, length, weight, rawCons, rawFuel] = raw.ve as unknown[];
+  const cons = rawCons === undefined ? EMPTY_VEHICLE.consumption : text(rawCons, 10);
+  if (cons === null) return null;
+  const fuel = rawFuel === undefined ? EMPTY_VEHICLE.fuel : rawFuel;
+  if (fuel !== EMPTY_VEHICLE.fuel && !(FUEL_TYPES as readonly unknown[]).includes(fuel)) return null;
   const h = text(height, 10);
   const l = text(length, 10);
   const w = text(weight, 10);
@@ -133,7 +141,14 @@ export function draftFromUnknown(raw: unknown): PlanDraft | null {
     toPlace: raw.tp == null ? null : placeFrom(raw.tp),
     via,
     roundTrip: raw.rt,
-    vehicle: { type: type as '' | VehicleType, height: h, length: l, weight: w },
+    vehicle: {
+      type: type as '' | VehicleType,
+      height: h,
+      length: l,
+      weight: w,
+      consumption: cons,
+      fuel: fuel as '' | PlanFuel,
+    },
   };
 }
 

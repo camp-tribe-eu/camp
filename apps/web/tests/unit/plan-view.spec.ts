@@ -96,6 +96,7 @@ const form = (
     onEdit: noop,
     onPick: noop,
     onVehicleType: noop,
+    onFuelType: noop,
     onRoundTrip: noop,
     onAddVia: noop,
     onRemoveVia: noop,
@@ -151,7 +152,9 @@ test.describe("форма", () => {
     const fields = fieldControls(html);
     expect(fields.map((f) => f.attrs.id).sort()).toEqual(
       [
+        "plan-consumption",
         "plan-days",
+        "plan-fuel-type",
         "plan-from",
         "plan-height",
         "plan-length",
@@ -204,12 +207,21 @@ test.describe("форма", () => {
   test("🔴 селект: власний шеврон у розмітці, а типів транспорту — рівно чотири і «не вказано»", () => {
     const html = form();
     const select = controls(html).filter((c) => c.tag === "select");
-    expect(select).toHaveLength(1);
-    expect(select[0].attrs.id).toBe("plan-vehicle-type");
+    expect(select.map((s) => s.attrs.id)).toEqual(["plan-vehicle-type", "plan-fuel-type"]);
     // Шеврон — вбудований SVG поряд із селектом (computed-style 40px — у e2e).
     expect(html).toMatch(/<select\b[\s\S]*?<\/select>\s*<svg\b[^>]*data-testid="select-chevron"/);
     const options = [...html.matchAll(/<option\b[^>]*>([\s\S]*?)<\/option>/g)].map((m) => visibleText(m[1]));
-    expect(options).toEqual(["Not specified", "Motorhome", "Campervan", "Car with a caravan", "Car with a tent"]);
+    expect(options).toEqual([
+      "Not specified",
+      "Motorhome",
+      "Campervan",
+      "Car with a caravan",
+      "Car with a tent",
+      // Другий селект — тип пального (442/9), без LPG: у даних бюлетеня його немає.
+      "Not specified",
+      "Diesel",
+      "Petrol",
+    ]);
   });
 
   test("🔴 проміжні точки: кожна — рядок із полем, «вгору/вниз/прибрати», і кнопки називають її номер", () => {

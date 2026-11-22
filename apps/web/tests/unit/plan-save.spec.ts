@@ -51,7 +51,7 @@ const TRIP: PlanDraft = {
     { id: '2', text: 'Žabljak ünïcode', place: null },
   ],
   roundTrip: true,
-  vehicle: { type: 'motorhome', height: '3,1', length: '7.4', weight: '3.5' },
+  vehicle: { type: 'motorhome', height: '3,1', length: '7.4', weight: '3.5', consumption: '', fuel: '' },
 };
 
 const b64 = (o: unknown) =>

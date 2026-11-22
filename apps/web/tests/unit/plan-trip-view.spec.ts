@@ -120,7 +120,7 @@ test.describe('поїздка з двох перегонів у панелі', (
       via: [{ id: '1', text: '43, 3', place: null }],
       roundTrip: true,
       days: '15',
-      vehicle: { type: 'motorhome', height: '3,1', length: '7.4', weight: '3.5' },
+      vehicle: { type: 'motorhome', height: '3,1', length: '7.4', weight: '3.5', consumption: '', fuel: '' },
     });
     const said = visibleText(panel(done(trip, PLAN)));
     expect(said).toContain('What you asked for');
