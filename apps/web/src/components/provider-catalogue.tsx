@@ -5,6 +5,7 @@ import Checkbox from "./checkbox";
 import { SELECT_CHEVRON_ROOM, SelectChevron } from "./select-chevron";
 import { CamperTypeIcon } from "@/components/camper-type-icon";
 import { Flag } from "./flag";
+import { ServiceIcon, SortIcon } from "./service-icons";
 import MediaCards from "./media-card";
 import { countryName } from "@/lib/api";
 import { isUnpublishedCountry } from "@/lib/unpublished-countries";
@@ -15,6 +16,7 @@ import {
   arrange,
   camperTypeName,
   countriesOf,
+  featuredByDepots,
   filtersFromQuery,
   hiddenByUnknownType,
   scaleParts,
@@ -49,6 +51,7 @@ export default function ProviderCatalogue({
   all,
   types,
   initial = NO_FILTERS,
+  initialSort = "name",
 }: {
   all: Provider[];
   /** 🔴 CAMP-371. Таксономія з бази (`/rental/camper-types`), не константа. */
@@ -59,9 +62,11 @@ export default function ProviderCatalogue({
    * обраним типом — число схованих машин, а не константу чи клас.
    */
   initial?: CatalogueFilters;
+  /** Як `initial`: сортування першого кадру, для юніта. */
+  initialSort?: SortKey;
 }) {
   const [filters, setFilters] = useState<CatalogueFilters>(initial);
-  const [sort, setSort] = useState<SortKey>("name");
+  const [sort, setSort] = useState<SortKey>(initialSort);
 
   // 🔴 ПОЧАТКОВИЙ ФІЛЬТР ІЗ АДРЕСИ — ПІСЛЯ МОНТУВАННЯ, А НЕ В useState.
   //
@@ -96,6 +101,15 @@ export default function ProviderCatalogue({
   // 🔴 CAMP-371. Сума порахованих у SQL `untypedVehicleCount` по компаніях,
   // що проходять решту фільтрів. Правило — в `lib/rental-providers.ts`,
   // де в нього є тест; тут лише виклик.
+  // 🔴 CAMP-444/31. «Most depots» — лише в нефільтрованому вигляді з
+  // типовим сортуванням: звужений або перевпорядкований список не
+  // «рекомендуємо». Обирають дані (`featuredByDepots`), підпис каже критерій.
+  const unfiltered =
+    !filters.country && !filters.camperType && filters.services.length === 0;
+  const featured = useMemo(
+    () => (unfiltered && sort === "name" ? featuredByDepots(all) : []),
+    [all, unfiltered, sort],
+  );
   const hidden = useMemo(
     () => hiddenByUnknownType(all, filters),
     [all, filters],
@@ -187,29 +201,34 @@ export default function ProviderCatalogue({
             </div>
           </label>
 
-          <label className="flex flex-col gap-2 text-sm font-semibold text-heading">
-            <span className="inline-flex items-center gap-2">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+          {/* 🔴 CAMP-444/20: СОРТУВАННЯ — ГРУПА ПЕРЕМИКАЧІВ ІЗ ЗНАЧКАМИ.
+              Нативний `<option>` значка нести не може; справжні
+              `<input type="radio">` дають клавіатуру й читач екрана
+              безкоштовно. Значок `aria-hidden`, підпис поруч. */}
+          <fieldset data-testid="sort">
+            <legend className="inline-flex items-center gap-2 text-sm font-semibold text-heading">
               Sort by
-            </span>
-            <div className="relative">
-              <select
-                data-testid="sort"
-                className={`h-12 w-full rounded border border-line bg-surface ps-3 text-base font-normal text-ink ${SELECT_CHEVRON_ROOM}`}
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
-              >
-                {SORT_KEYS.map((k) => (
-                  <option key={k} value={k}>
-                    {SORT_LABEL[k]}
-                  </option>
-                ))}
-              </select>
-              <SelectChevron />
+            </legend>
+            <div className="mt-3 flex flex-col gap-2">
+              {SORT_KEYS.map((k) => (
+                <label
+                  key={k}
+                  data-testid={`sort-${k}`}
+                  className="flex cursor-pointer items-center gap-2 rounded border border-line-2 px-3 py-2 text-base has-[:checked]:border-heading has-[:checked]:bg-surface-2 has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                >
+                  <input
+                    type="radio"
+                    name="provider-sort"
+                    className="sr-only"
+                    checked={sort === k}
+                    onChange={() => setSort(k)}
+                  />
+                  <SortIcon sort={k} />
+                  <span>{SORT_LABEL[k]}</span>
+                </label>
+              ))}
             </div>
-          </label>
+          </fieldset>
 
           {/* 🔴 CAMP-461: ГАЛОЧКА З КВАДРАТИКОМ, А НЕ ПІГУЛКА. Власник
               (443/19): «не зрозуміло, що це чекбокси, поки я не натиснув!
@@ -237,7 +256,10 @@ export default function ProviderCatalogue({
                       }))
                     }
                   >
-                    {serviceLabel(code)}
+                    <span className="inline-flex items-center gap-2">
+                      <ServiceIcon code={code} />
+                      {serviceLabel(code)}
+                    </span>
                   </Checkbox>
                 );
               })}
@@ -265,6 +287,37 @@ export default function ProviderCatalogue({
                 ? "No vehicle is hidden for want of a type: every company here states one for each vehicle."
                 : `${hidden} ${hidden === 1 ? "vehicle is" : "vehicles are"} not shown because their rental company does not state a type. Some of them may be a ${camperTypeName(types, filters.camperType).toLowerCase()} — ask the company.`}
             </p>
+          )}
+
+          {featured.length > 0 && (
+            <section className="mt-4" aria-labelledby="featured-h" data-testid="provider-featured">
+              <h2 id="featured-h" className="text-xl text-heading">
+                Most depots
+              </h2>
+              <p className="mt-1 text-sm text-ink-2">
+                Companies stating the most depots, ranked by that figure
+                alone, not by payment.
+              </p>
+              <div className="mt-3">
+                <MediaCards
+                  columns={3}
+                  titleAs="h3"
+                  items={featured.map((p) => ({
+                    key: p.slug,
+                    testId: "provider-featured-row",
+                    media: <Flag code={p.homeCountry} />,
+                    title: p.name,
+                    text: countryName(p.homeCountry),
+                    chips: scaleParts(p),
+                    cta: {
+                      href: `/camper-rental/providers/${p.slug}`,
+                      label: `View ${p.name}`,
+                      variant: "secondary" as const,
+                    },
+                  }))}
+                />
+              </div>
+            </section>
           )}
 
           {shown.length === 0 ? (
