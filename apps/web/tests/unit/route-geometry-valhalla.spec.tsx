@@ -350,7 +350,7 @@ async function renderRoute(
   globalThis.fetch = ((url: string, init?: RequestInit) =>
     Promise.resolve().then(() => {
       const u = String(url);
-      if (new URL(u).host === "valhalla.test") {
+      if (new URL(u).hostname === "valhalla.test") {
         valhallaCalls += 1;
         return valhalla(u, JSON.parse(String(init?.body)));
       }
