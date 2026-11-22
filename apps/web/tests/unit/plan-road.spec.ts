@@ -25,7 +25,7 @@ const answer = () => ({
 });
 
 function stub(status = 200) {
-  const calls: { url: string; body: any }[] = [];
+  const calls: { url: string; body: { costing_options: { truck: unknown } } }[] = [];
   const fetchImpl = ((url: string, init: RequestInit) => {
     calls.push({ url: String(url), body: JSON.parse(String(init.body)) });
     return Promise.resolve(
